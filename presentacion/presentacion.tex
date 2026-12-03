@@ -69,8 +69,8 @@
 \newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\fuente}[1]{\nobreak\hspace{.22em}\hyperlink{fuente-#1}{\textcolor{unsa}{[#1]}}}
 \newcommand{\referencia}[2]{\par\noindent\hypertarget{fuente-#1}{\textbf{[#1]}}\enspace #2\par\medskip}
-\hypersetup{pdftitle={Simulación numérica de la respuesta térmica de un servidor},
-  pdfsubject={Métodos Numéricos, trabajo final, versión C},
+\title{Simulador termodinámico de data center}
+\hypersetup{pdfsubject={Métodos Numéricos, trabajo final, versión C},
   pdfauthor={Sandra Gabriela Aliaga Chaiña}}
 
 \begin{document}
@@ -93,9 +93,9 @@
   \vspace{.15cm}
   {\color{unsa}\scriptsize\bfseries TRABAJO FINAL DE MÉTODOS NUMÉRICOS · VERSIÓN C}\par
   \vspace{.12cm}
-  {\color{ink}\LARGE\bfseries Simulación numérica de la respuesta térmica\\de un servidor refrigerado por aire}\par
+  {\color{ink}\LARGE\bfseries Simulador termodinámico de data center}\par
   \vspace{.14cm}
-  {\color{muted}\normalsize Estimación del tiempo de cruce de un umbral térmico}\par
+  {\color{muted}\normalsize Respuesta térmica de un servidor refrigerado por aire}\par
   \vspace{.34cm}
   {\color{muted}\scriptsize ESTUDIANTE}\quad {\small Sandra Gabriela Aliaga Chaiña}\par
   \vspace{.16cm}
@@ -105,9 +105,9 @@
 \end{frame}
 }
 
-\bloque{PLANTEAMIENTO}{Planteamiento y fuente de datos}
+\bloque{GANCHO Y PROBLEMA}{Gancho y problema}
 
-\begin{frame}{Planteamiento y objetivo del estudio}
+\begin{frame}{Gancho y problema}
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \tagunsa{PROBLEMA}\par\medskip
@@ -153,9 +153,9 @@
   \note{Presentar RISE como la institución y Zenodo como el repositorio de datos. Aunque el estudio original también ensayó refrigeración líquida, el caso seleccionado corresponde a refrigeración solo por aire.}
 \end{frame}
 
-\bloque{MODELO Y MÉTODOS}{Modelo y métodos numéricos}
+\bloque{SOLUCIÓN MATEMÁTICA}{Solución matemática y flujo de cálculo}
 
-\begin{frame}{Balance de energía y secuencia de cálculo}
+\begin{frame}{Solución matemática y flujo de cálculo}
   \[
     \underbrace{C\,\frac{dT}{dt}}_{\text{cambio de energía por segundo}}
     = \underbrace{P(t)}_{\text{potencia de la CPU}}
@@ -266,9 +266,9 @@
   \note{La última aproximación es el punto medio del intervalo final. Distinguir el ancho del intervalo de la diferencia frente al cruce analítico. Si un nodo coincide con el umbral, se devuelve su tiempo.}
 \end{frame}
 
-\bloque{DEMOSTRACIÓN}{Demostración}
+\bloque{DEMO EN VIVO}{Demostración en vivo del software}
 
-\begin{frame}{Demostración del caso RISE en la plataforma}
+\begin{frame}{Demostración en vivo del software con RISE}
   \begin{columns}[c,onlytextwidth]
     \column{.55\textwidth}
       \centering
@@ -289,9 +289,9 @@
   \note{Durante la sustentación ejecutar en vivo. Si piden un archivo, cargar rise_demo.csv y consultar la lámina de respaldo con los parámetros.}
 \end{frame}
 
-\bloque{VERIFICACIÓN Y RESULTADOS}{Verificación y resultados}
+\bloque{VALIDACIÓN NUMÉRICA Y RESULTADOS}{Validación numérica y resultados}
 
-\begin{frame}{Verificación frente a la solución analítica}
+\begin{frame}{Validación numérica y resultados}
   \begin{columns}[T,onlytextwidth]
     \column{.49\textwidth}
       \begin{block}{Temperatura con entradas constantes}
@@ -354,9 +354,9 @@
   \note{Señalar las dos franjas sombreadas: ajuste y cruce observado. El muestreo de 300 segundos no permite obtener el instante medido exacto. C se mantuvo en 340 J/K.}
 \end{frame}
 
-\bloque{CONCLUSIONES}{Conclusiones}
+\bloque{CONCLUSIONES Y PREGUNTAS}{Conclusiones y preguntas}
 
-\begin{frame}{Conclusiones y alcance de los resultados}
+\begin{frame}{Conclusiones y preguntas}
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \begin{block}{Verificación numérica}
