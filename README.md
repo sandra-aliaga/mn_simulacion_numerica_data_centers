@@ -42,6 +42,24 @@ La [documentación de datos](backend/datos/README.md) describe las fuentes, las 
 | [backend/datos](backend/datos/) | Fuentes, CSV de demostración y preparación de datos. |
 | [articulo](articulo/) | Fuentes del artículo, experimentos reproducibles y figuras. |
 
+### Flujo de una simulación
+
+```mermaid
+flowchart TD
+    entrada["Caso precargado o archivo CSV"] --> interfaz["Interfaz web · Astro y TypeScript"]
+    interfaz -->|Solicitud y parámetros| api["FastAPI · POST /api/simular"]
+    api -->|Serie validada y parámetros térmicos| calculo
+
+    subgraph calculo["Núcleo numérico · GNU Octave"]
+        direction LR
+        spline["Spline cúbico natural"] -->|Potencia y aire interpolados| rk4["Runge-Kutta de cuarto orden"]
+        rk4 -->|Trayectoria de temperatura| biseccion["Bisección del primer cruce detectable"]
+    end
+
+    calculo -->|Trayectoria, cruce y trazas| respuesta["Respuesta JSON de FastAPI"]
+    respuesta --> salida["Gráfica interactiva y exportación en CSV o PNG"]
+```
+
 ## Ejecutar la plataforma
 
 Se requiere GNU Octave con el ejecutable `octave-cli`, Python 3.13, `uv` y Node.js 24 o una versión compatible con Astro. Para las verificaciones de formato se utiliza Ruff.
