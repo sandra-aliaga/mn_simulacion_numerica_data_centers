@@ -1,4 +1,13 @@
 function [cruce, traza] = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
+  % Localiza el primer cruce del umbral detectable en la malla.
+  %
+  % Entradas: f es la derivada termica; tiempo y temperatura son la
+  % malla (s) y su trayectoria (C); umbral (C) y tolerancia temporal (s).
+  % Salidas: cruce informa el estado, tiempo, ancho y numero de iteraciones;
+  % traza conserva el intervalo inicial y los pasos de refinamiento.
+  % Complejidad: O(m + k) fuera de las 4k evaluaciones de f, con m puntos
+  % de la malla y k iteraciones. La busqueda usa O(m) memoria y la traza O(k).
+
   cruce = struct("estado", "sin_cruce", "tiempo_s", NaN, ...
                  "ancho_s", NaN, "iteraciones", 0);
   traza = struct("indice_paso", 0, "inicio_s", NaN, "fin_s", NaN, ...

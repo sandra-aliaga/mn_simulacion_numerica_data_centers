@@ -1,4 +1,12 @@
 function coef = spline_natural(t, y)
+  % Construye el spline cubico natural de una serie de muestras.
+  %
+  % Entradas: t son los n tiempos estrictamente crecientes (s) e y las
+  % observaciones de una variable, como potencia (W) o aire de entrada (C).
+  % Salida: coef tiene n-1 filas [a, b, c, d], una por intervalo, con
+  % S_i(t_i + x) = a + b*x + c*x^2 + d*x^3.
+  % Complejidad: O(n) en tiempo y memoria por la resolucion tridiagonal.
+
   t = t(:);
   y = y(:);
   h = diff(t);

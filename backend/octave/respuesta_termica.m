@@ -1,4 +1,14 @@
 function resultado = respuesta_termica(entrada)
+  % Ejecuta interpolacion, integracion y busqueda del cruce termico.
+  %
+  % Entrada: struct validada con tiempo_s, potencia_w, aire_c, parametros y
+  % mediciones. fin_ajuste_s, cuando existe, excluye ese tramo del RMSE.
+  % Salida: struct con trayectoria, entradas interpoladas, cruce, maximo,
+  % constante termica, comparacion con mediciones y trazas de los metodos.
+  % Complejidad: O(n + (m + k) log n) en tiempo como cota para n nodos,
+  % m puntos de malla y k iteraciones, mas el cotejo de mediciones para el RMSE.
+  % Usa O(n + m + k) de memoria mas los auxiliares de ese cotejo.
+
   t = entrada.tiempo_s(:);
   potencia = entrada.potencia_w(:);
   aire = entrada.aire_c(:);
@@ -40,6 +50,9 @@ endfunction
 function detalle = construir_detalle(t, coef_p, coef_a, tiempo, temperatura, ...
                                      potencia_malla, aire_malla, pendientes, ...
                                      cruce, traza_biseccion, p)
+  % Recibe nodos, coeficientes, malla, series, pendientes, cruce y parametros.
+  % Devuelve tablas seleccionadas y mensajes para explicar la simulacion.
+  % Recorre las series de m puntos para obtener extremos y pasos en O(m).
   n_tramos = rows(coef_p);
   indices_tramo = seleccionar_indices(n_tramos, 6, 2, 0);
   tramos = {};
@@ -108,6 +121,9 @@ function detalle = construir_detalle(t, coef_p, coef_a, tiempo, temperatura, ...
 endfunction
 
 function idx = seleccionar_indices(total, inicio_n, fin_n, destacado)
+  % Recibe el total, los tamanos de ambos extremos y un indice destacado.
+  % Devuelve los indices distintos en orden; unique cuesta O(q log q)
+  % para q candidatos. Si se conserva toda la serie, cuesta O(total).
   if total <= inicio_n + fin_n + 1
     idx = 1:total;
     return;
@@ -120,6 +136,8 @@ function idx = seleccionar_indices(total, inicio_n, fin_n, destacado)
 endfunction
 
 function derivada = balance(instante, temperatura, t, coef_p, coef_a, r, c)
+  % Recibe t y sus splines, el estado actual y los parametros R y C.
+  % Devuelve dT/dt en C/s. Busca los tramos de ambos splines en O(log n).
   potencia = evaluar_spline(t, coef_p, instante);
   if potencia < -1e-9
     error("termico:entrada", "El spline genera potencia negativa. Revise la transicion de carga.");

@@ -1,4 +1,13 @@
 function metricas = calcular_errores(entrada, tiempo, temperatura)
+  % Compara la trayectoria numerica con mediciones y una solucion exacta.
+  %
+  % Entradas: entrada incluye parametros, series y mediciones; tiempo y
+  % temperatura contienen la malla (s) y la solucion de RK4 (C).
+  % Salida: metricas incluye RMSE, error maximo analitico y cruce exacto.
+  % Cada metrica no aplicable se representa con NaN.
+  % Complejidad: O(n + m + q) fuera del cotejo ismember de q mediciones
+  % con m puntos de malla; n es el numero de nodos de entrada.
+
   p = entrada.parametros;
   metricas = struct("rmse_c", NaN, "maximo_analitico_c", NaN, "cruce_analitico_s", NaN);
   muestras = entrada.mediciones;

@@ -1,4 +1,11 @@
 function tiempo = malla_tiempo(nodos, paso, constante_tiempo)
+  % Subdivide cada intervalo de medicion para ubicar los pasos de RK4.
+  %
+  % Entradas: nodos crecientes (s), paso maximo solicitado (s) y constante
+  % termica R*C (s), ambos positivos.
+  % Salida: tiempo es el vector creciente que incluye los nodos originales.
+  % Complejidad: O(n + m) en tiempo y O(m) en memoria, para n nodos y m avances.
+
   intervalos = diff(nodos);
   tramos = max(1, ceil(intervalos / paso));
   if sum(tramos) > 20000
