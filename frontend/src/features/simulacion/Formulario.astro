@@ -2,7 +2,10 @@
 import Campo from "./Campo.astro";
 ---
 
-<form id="formulario-simulacion" class="panel min-w-0 space-y-5 p-5 sm:p-6">
+<form
+  id="formulario-simulacion"
+  class="panel flex h-full min-w-0 flex-col gap-5 p-5 sm:p-6"
+>
   <div class="border-b border-linea pb-4">
     <h2 class="text-lg font-bold tracking-tight">Configurar simulación</h2>
   </div>
@@ -127,18 +130,20 @@ import Campo from "./Campo.astro";
       maximo={1}
     />
   </fieldset>
-  <button
-    id="simular"
-    type="submit"
-    class="min-h-12 w-full cursor-pointer border border-acento bg-acento px-4 font-semibold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:opacity-60"
-  >
-    Simular
-  </button>
-  <p
-    id="estado-simulacion"
-    role="status"
-    aria-live="polite"
-    class="min-h-5 text-sm text-secundario"
-  >
-  </p>
+  <div class="mt-auto space-y-3 pt-1">
+    <button
+      id="simular"
+      type="submit"
+      class="min-h-12 w-full cursor-pointer border border-acento bg-acento px-4 font-semibold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      Simular
+    </button>
+    <p
+      id="estado-simulacion"
+      role="status"
+      aria-live="polite"
+      class="min-h-5 text-sm text-secundario"
+    >
+    </p>
+  </div>
 </form>

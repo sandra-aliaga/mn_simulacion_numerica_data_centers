@@ -1,25 +1,30 @@
 ---
 const indicadores = [
-  ["maxima", "Pico calculado", "border-t-acento"],
-  ["cruce", "Primer cruce", "border-t-turquesa"],
-  ["error", "Error máximo (analítico)", "border-t-acento"],
+  ["maxima", "Pico calculado", "border-t-acento bg-acento-suave/45"],
+  ["cruce", "Primer cruce", "border-t-turquesa bg-turquesa-suave/55"],
+  ["error", "Error máximo (analítico)", "border-t-acento bg-acento-suave/45"],
 ];
 ---
 
-<section class="min-w-0 space-y-4" aria-label="Resultados de la simulación">
+<section
+  class="flex h-full min-w-0 flex-col gap-4"
+  aria-label="Resultados de la simulación"
+>
   <div class="grid gap-3 sm:grid-cols-3">
     {
-      indicadores.map(([id, etiqueta, borde]) => (
-        <div class={`panel min-w-0 border-t-3 ${borde} px-5 py-4`}>
+      indicadores.map(([id, etiqueta, estilo]) => (
+        <div
+          class={`min-w-0 border border-linea border-t-3 px-4 py-2.5 ${estilo}`}
+        >
           <p
             id={id + "-etiqueta"}
-            class="text-xs font-semibold tracking-wide text-secundario uppercase"
+            class="text-[11px] font-semibold tracking-wide text-secundario uppercase"
           >
             {etiqueta}
           </p>
           <p
             id={id}
-            class="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-tinta tabular-nums"
+            class="mt-0.5 font-mono text-xl font-semibold tracking-tight text-tinta tabular-nums"
           >
             ·
           </p>
@@ -27,7 +32,7 @@ const indicadores = [
       ))
     }
   </div>
-  <div class="panel p-5 sm:p-6">
+  <div class="panel flex flex-1 flex-col p-5 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -50,12 +55,12 @@ const indicadores = [
         >
       </div>
     </div>
-    <div class="relative mt-4">
+    <div class="relative mt-4 min-h-76 flex-1">
       <canvas
         id="grafico"
         aria-label="Gráfica de temperatura del procesador en el tiempo"
         role="img"
-        class="block h-72 w-full sm:h-96"></canvas>
+        class="absolute inset-0 block size-full"></canvas>
       <p
         id="lectura-grafico"
         class="pointer-events-none absolute top-2 right-2 border border-borde bg-superficie px-3 py-1.5 font-mono text-xs tabular-nums"
