@@ -20,17 +20,52 @@ import Campo from "./Campo.astro";
     <p id="detalle-origen" class="mt-2 text-sm leading-snug text-secundario">
       Entradas constantes con solución analítica.
     </p>
-    <div id="carga-csv" class="mt-3" hidden>
-      <label for="archivo" class="mb-1 block text-sm font-medium"
-        >Archivo CSV</label
+    <div id="carga-csv" class="mt-3 space-y-3" hidden>
+      <div>
+        <label for="archivo" class="mb-1 block text-sm font-medium"
+          >Archivo CSV</label
+        >
+        <input
+          type="file"
+          id="archivo"
+          name="archivo"
+          accept=".csv,text/csv"
+          class="campo file:mr-2 file:font-semibold file:text-acento"
+        />
+      </div>
+      <div
+        class="space-y-2 rounded-xl border border-linea bg-lienzo/70 p-3 text-xs leading-relaxed text-secundario"
       >
-      <input
-        type="file"
-        id="archivo"
-        name="archivo"
-        accept=".csv,text/csv"
-        class="campo file:mr-2 file:font-semibold file:text-acento"
-      />
+        <p class="font-semibold text-tinta">Formato esperado del CSV</p>
+        <ul class="list-disc space-y-1 pl-4">
+          <li>
+            <strong>Obligatorias:</strong>{" "}
+            <code class="font-mono text-tinta">tiempo_s</code>,{" "}
+            <code class="font-mono text-tinta">potencia_w</code>,{" "}
+            <code class="font-mono text-tinta">aire_c</code>.
+          </li>
+          <li>
+            <strong>Opcional:</strong>{" "}
+            <code class="font-mono text-tinta">cpu_c</code> (medición para comparar
+            y calcular RMSE). Si falta en la primera fila, completa «Temperatura inicial».
+          </li>
+          <li>
+            Separado por comas, decimales con punto, tiempos crecientes, mínimo
+            2 filas (máx. 5 000 muestras, 24 h y 200 kB).
+          </li>
+        </ul>
+        <pre
+          class="overflow-x-auto rounded-lg border border-linea bg-superficie px-2.5 py-2 font-mono text-[11px] text-tinta">tiempo_s,potencia_w,aire_c,cpu_c
+0,75,24.5,48.0
+60,110,24.8,52.4</pre>
+        <button
+          id="descargar-plantilla"
+          type="button"
+          class="accion min-h-8 w-full bg-superficie text-xs"
+        >
+          Descargar plantilla CSV
+        </button>
+      </div>
     </div>
   </div>
   <fieldset id="entradas-constantes" class="grid grid-cols-2 gap-3">

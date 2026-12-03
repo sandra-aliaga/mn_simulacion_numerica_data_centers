@@ -1,4 +1,4 @@
-import type { Resultado } from "./tipos";
+import type { EstadoVisual, Resultado } from "./tipos";
 import {
   color,
   ejeX,
@@ -14,6 +14,7 @@ import {
 export function crearGrafico(canvas: HTMLCanvasElement, lectura: HTMLElement) {
   const ctx = canvas.getContext("2d")!;
   let resultado: Resultado | null = null;
+  let visual: EstadoVisual = { etapa: 3, progreso: 1 };
   let cursor: number | null = null;
 
   function dibujar(): void {
@@ -31,8 +32,15 @@ export function crearGrafico(canvas: HTMLCanvasElement, lectura: HTMLElement) {
 
     const e = escalas(resultado, ancho, alto);
     ejes(ctx, e, ancho, alto);
-    series(ctx, e, resultado);
-    if (cursor === null || cursor < e.izquierda || cursor > e.derecha) return;
+    series(ctx, e, resultado, visual);
+    if (
+      visual.etapa < 2 ||
+      cursor === null ||
+      cursor < e.izquierda ||
+      cursor > e.derecha
+    ) {
+      return;
+    }
 
     const t = ((cursor - e.izquierda) / (e.derecha - e.izquierda)) * e.final;
     const i = buscarInstante(resultado.tiempo_s, t);
@@ -60,9 +68,13 @@ export function crearGrafico(canvas: HTMLCanvasElement, lectura: HTMLElement) {
     cursor = null;
     dibujar();
   });
-  return (datos: Resultado | null) => {
+  return (
+    datos: Resultado | null,
+    estadoVisual: EstadoVisual = { etapa: 3, progreso: 1 },
+  ) => {
     resultado = datos;
-    cursor = null;
+    visual = estadoVisual;
+    if (datos === null) cursor = null;
     dibujar();
   };
 }

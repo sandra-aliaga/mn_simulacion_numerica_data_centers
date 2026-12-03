@@ -1,0 +1,187 @@
+<section
+  id="panel-pasos"
+  class="panel p-5 sm:p-6"
+  aria-labelledby="titulo-pasos"
+>
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-b border-linea pb-3"
+  >
+    <div>
+      <h2 id="titulo-pasos" class="text-lg font-bold tracking-tight">
+        Paso a paso en GNU Octave
+      </h2>
+      <p id="subtitulo-paso" class="mt-0.5 text-sm text-secundario">
+        Recorre cada etapa del cálculo o reproduce la secuencia completa.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button
+        id="reproducir-pasos"
+        type="button"
+        class="accion min-h-9 px-3 text-xs"
+        disabled
+      >
+        Reproducir
+      </button>
+      <button
+        id="ver-final"
+        type="button"
+        class="accion min-h-9 px-3 text-xs"
+        disabled
+      >
+        Ver final
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="lista-pasos"
+    role="tablist"
+    aria-label="Etapas numéricas en GNU Octave"
+    class="mt-3 flex gap-1 overflow-x-auto border-b border-linea"
+  >
+    <button
+      id="tab-paso-1"
+      type="button"
+      role="tab"
+      data-etapa="1"
+      aria-selected="false"
+      tabindex="-1"
+      class="pestana"
+    >
+      1. Spline cúbico
+    </button>
+    <button
+      id="tab-paso-2"
+      type="button"
+      role="tab"
+      data-etapa="2"
+      aria-selected="false"
+      tabindex="-1"
+      class="pestana"
+    >
+      2. Integración RK4
+    </button>
+    <button
+      id="tab-paso-3"
+      type="button"
+      role="tab"
+      data-etapa="3"
+      aria-selected="true"
+      tabindex="0"
+      class="pestana"
+    >
+      3. Bisección
+    </button>
+  </div>
+
+  <div>
+    <div
+      id="panel-paso-1"
+      role="tabpanel"
+      aria-labelledby="tab-paso-1"
+      hidden="until-found"
+    >
+      <div class="space-y-3 pt-4">
+        <p id="resumen-spline" class="text-sm text-secundario"></p>
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Coeficientes del spline cúbico natural"
+          class="tabla-marco"
+        >
+          <table class="tabla-datos">
+            <thead>
+              <tr>
+                <th scope="col">Tramo</th>
+                <th scope="col">Intervalo (s)</th>
+                <th scope="col">a (W)</th>
+                <th scope="col">b</th>
+                <th scope="col">c</th>
+                <th scope="col">d</th>
+                <th scope="col">Aire (°C)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-spline"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="panel-paso-2"
+      role="tabpanel"
+      aria-labelledby="tab-paso-2"
+      hidden="until-found"
+    >
+      <div class="space-y-3 pt-4">
+        <p id="resumen-rk4" class="text-sm text-secundario"></p>
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Pasos seleccionados de Runge-Kutta de cuarto orden"
+          class="tabla-marco"
+        >
+          <table class="tabla-datos">
+            <thead>
+              <tr>
+                <th scope="col">Paso</th>
+                <th scope="col">t (s)</th>
+                <th scope="col">h (s)</th>
+                <th scope="col">P (W)</th>
+                <th scope="col">k1</th>
+                <th scope="col">k2</th>
+                <th scope="col">k3</th>
+                <th scope="col">k4</th>
+                <th scope="col">T sig. (°C)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-rk4"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-paso-3" role="tabpanel" aria-labelledby="tab-paso-3">
+      <div class="space-y-3 pt-4">
+        <p id="resumen-biseccion" class="text-sm text-secundario"></p>
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Iteraciones del método de bisección"
+          class="tabla-marco"
+        >
+          <table class="tabla-datos">
+            <thead>
+              <tr>
+                <th scope="col">Iter.</th>
+                <th scope="col">a (s)</th>
+                <th scope="col">b (s)</th>
+                <th scope="col">Medio (s)</th>
+                <th scope="col">g(medio) (°C)</th>
+                <th scope="col">Ancho (s)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-biseccion"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details
+    class="mt-4 rounded-xl border border-linea bg-noche text-noche-texto"
+    open
+  >
+    <summary
+      class="cursor-pointer px-4 py-2.5 font-mono text-xs font-semibold tracking-wide select-none"
+    >
+      Salida de GNU Octave (ejecutar.m)
+    </summary>
+    <div
+      id="consola-octave"
+      class="space-y-1 overflow-x-auto border-t border-noche-claro px-4 py-3 font-mono text-xs leading-relaxed"
+    >
+    </div>
+  </details>
+</section>

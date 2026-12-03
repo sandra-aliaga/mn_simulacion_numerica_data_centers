@@ -41,3 +41,20 @@ export function exportarPng(canvas: HTMLCanvasElement): void {
     if (blob) descargar(blob, "temperatura_cpu.png");
   }, "image/png");
 }
+
+const plantillaCsv = [
+  "tiempo_s,potencia_w,aire_c,cpu_c",
+  "0,75,24.5,48.0",
+  "60,110,24.8,52.4",
+  "120,130,25.0,57.1",
+  "180,130,25.1,60.3",
+  "240,95,25.0,58.2",
+  "300,80,24.9,55.0",
+].join("\n");
+
+export function descargarPlantillaCsv(): void {
+  descargar(
+    new Blob([plantillaCsv + "\n"], { type: "text/csv;charset=utf-8" }),
+    "plantilla_termica.csv",
+  );
+}

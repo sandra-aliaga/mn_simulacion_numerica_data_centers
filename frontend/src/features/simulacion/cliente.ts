@@ -1,7 +1,8 @@
 import { ejecutarSimulacion } from "./api";
-import { exportarCsv, exportarPng } from "./exportar";
+import { descargarPlantillaCsv, exportarCsv, exportarPng } from "./exportar";
 import { configurarOrigen, leerFormulario } from "./formulario";
 import { crearGrafico } from "./grafico";
+import { crearControlPasos } from "./pasos";
 import type { Resultado } from "./tipos";
 
 const formato = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 3 });
@@ -69,9 +70,14 @@ export function iniciarSimulador(): void {
   const boton = document.querySelector<HTMLButtonElement>("#simular")!;
   const csv = document.querySelector<HTMLButtonElement>("#descargar-csv")!;
   const png = document.querySelector<HTMLButtonElement>("#descargar-png")!;
+  const plantilla = document.querySelector<HTMLButtonElement>(
+    "#descargar-plantilla",
+  );
   const estado = document.querySelector<HTMLElement>("#estado-simulacion")!;
   const dibujar = crearGrafico(canvas, lectura);
+  const pasos = crearControlPasos(dibujar);
   let resultado: Resultado | null = null;
+  let primeraCarga = true;
 
   formulario.addEventListener("change", (evento) => {
     if (evento.target === formulario.elements.namedItem("origen"))
@@ -88,11 +94,13 @@ export function iniciarSimulador(): void {
     try {
       resultado = await ejecutarSimulacion(await leerFormulario(formulario));
       presentar(resultado);
-      dibujar(resultado);
+      pasos.mostrar(resultado, !primeraCarga);
+      primeraCarga = false;
       estado.textContent = "Simulación completada.";
       csv.disabled = png.disabled = false;
     } catch (fallo) {
       resultado = null;
+      pasos.limpiar();
       dibujar(null);
       for (const campo of ["maxima", "cruce", "error"]) escribir(campo, "·");
       escribir("resumen-origen", "");
@@ -108,6 +116,7 @@ export function iniciarSimulador(): void {
     if (resultado) exportarCsv(resultado);
   });
   png.addEventListener("click", () => exportarPng(canvas));
+  plantilla?.addEventListener("click", () => descargarPlantillaCsv());
   configurarOrigen(formulario);
   formulario.requestSubmit();
 }

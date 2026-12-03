@@ -50,4 +50,41 @@
   .accion {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-linea px-3.5 text-sm font-semibold hover:bg-lienzo disabled:cursor-not-allowed disabled:opacity-50;
   }
+  .pestana {
+    @apply relative shrink-0 cursor-pointer px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-secundario hover:text-tinta;
+  }
+  .pestana[aria-selected="true"] {
+    @apply text-acento;
+  }
+  .pestana[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--color-acento);
+  }
+  .tabla-marco {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: 16rem;
+    @apply rounded-xl border border-linea bg-superficie;
+  }
+  .tabla-datos {
+    border-collapse: separate;
+    border-spacing: 0;
+    @apply w-full text-left font-mono text-xs tabular-nums;
+  }
+  .tabla-datos thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    @apply border-b border-linea bg-lienzo px-3 py-2 font-sans text-[11px] font-semibold tracking-wide text-secundario uppercase whitespace-nowrap;
+  }
+  .tabla-datos tbody td,
+  .tabla-datos tbody th {
+    @apply border-b border-linea/60 px-3 py-1.5 whitespace-nowrap text-tinta;
+  }
+  .tabla-datos tbody tr:last-child td,
+  .tabla-datos tbody tr:last-child th {
+    border-bottom: 0;
+  }
 }
