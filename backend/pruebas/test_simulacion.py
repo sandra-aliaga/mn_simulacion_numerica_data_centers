@@ -20,6 +20,13 @@ class Simulacion(IsolatedAsyncioTestCase):
         self.assertAlmostEqual(datos["error"]["cruce_analitico_s"], 87.13602035, places=6)
         self.assertLess(abs(datos["cruce"]["tiempo_s"] - 87.13602035), 0.06)
         self.assertLess(datos["error"]["maximo_analitico_c"], 0.00006)
+        self.assertEqual(datos["detalle"]["spline"]["tramos_totales"], 1)
+        self.assertEqual(datos["detalle"]["rk4"]["pasos_totales"], 30)
+        self.assertEqual(
+            len(datos["detalle"]["biseccion"]["iteraciones"]),
+            datos["cruce"]["iteraciones"],
+        )
+        self.assertGreaterEqual(len(datos["detalle"]["consola"]), 5)
 
     async def test_rise_medio_y_comparacion(self):
         parametros = {"resistencia_kw": 0.5162048698572628, "paso_s": 10, "umbral_c": 79}
@@ -45,7 +52,10 @@ class Simulacion(IsolatedAsyncioTestCase):
             },
         )
         self.assertEqual(respuesta.status_code, 200, respuesta.text)
-        self.assertEqual(respuesta.json()["cruce"]["estado"], "sin_cruce")
+        datos = respuesta.json()
+        self.assertEqual(datos["cruce"]["estado"], "sin_cruce")
+        self.assertEqual(datos["detalle"]["biseccion"]["iteraciones"], [])
+        self.assertIsNone(datos["detalle"]["biseccion"]["inicio_s"])
 
     async def test_bmc_con_potencia_del_servidor(self):
         respuesta = await self.cliente.post(

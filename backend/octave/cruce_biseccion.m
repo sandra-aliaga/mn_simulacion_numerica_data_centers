@@ -1,6 +1,8 @@
-function cruce = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
+function [cruce, traza] = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
   cruce = struct("estado", "sin_cruce", "tiempo_s", NaN, ...
                  "ancho_s", NaN, "iteraciones", 0);
+  traza = struct("indice_paso", 0, "inicio_s", NaN, "fin_s", NaN, ...
+                 "iteraciones", {{}});
   g = temperatura - umbral;
   cambio = find(sign(g(1:end-1)) != sign(g(2:end)) | g(1:end-1) == 0, 1);
   if isempty(cambio)
@@ -10,6 +12,9 @@ function cruce = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
   inicio = tiempo(cambio);
   fin = tiempo(cambio+1);
   base = temperatura(cambio);
+  traza.indice_paso = cambio;
+  traza.inicio_s = inicio;
+  traza.fin_s = fin;
   if g(cambio) == 0 || g(cambio+1) == 0
     cruce.estado = "detectado";
     cruce.tiempo_s = inicio;
@@ -23,6 +28,7 @@ function cruce = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
   a = inicio;
   b = fin;
   signo_izquierdo = sign(g(cambio));
+  filas = {};
   while b-a > tolerancia
     medio = a + (b-a)/2;
     if medio == a || medio == b
@@ -30,6 +36,8 @@ function cruce = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
     endif
     g_medio = paso_rk4(f, inicio, base, medio-inicio) - umbral;
     cruce.iteraciones += 1;
+    a_prev = a;
+    b_prev = b;
     if g_medio == 0
       a = b = medio;
     elseif sign(g_medio) == signo_izquierdo
@@ -37,7 +45,11 @@ function cruce = cruce_biseccion(f, tiempo, temperatura, umbral, tolerancia)
     else
       b = medio;
     endif
+    filas{end+1} = struct("iteracion", cruce.iteraciones, "a_s", a_prev, ...
+                          "b_s", b_prev, "medio_s", medio, ...
+                          "g_medio_c", g_medio, "ancho_s", b-a);
   endwhile
+  traza.iteraciones = filas;
   cruce.estado = "detectado";
   cruce.tiempo_s = a + (b-a)/2;
   cruce.ancho_s = b-a;

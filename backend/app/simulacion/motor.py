@@ -84,6 +84,11 @@ async def simular(solicitud: Solicitud) -> Resultado:
     return Resultado(
         **salida,
         mediciones=mediciones,
+        muestras_entrada={
+            "tiempo_s": serie.tiempo_s,
+            "potencia_w": serie.potencia_w,
+            "aire_c": serie.aire_c,
+        },
         parametros=parametros,
         origen=origen,
         muestras=len(serie.tiempo_s),
