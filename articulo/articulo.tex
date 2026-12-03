@@ -52,36 +52,39 @@
 \author{\IEEEauthorblockN{Sandra Gabriela Aliaga Chaiña}
 \IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas\\
 Universidad Nacional de San Agustín de Arequipa\\
-Arequipa, Perú}}
+Arequipa, Perú\\
+saliagac@unsa.edu.pe}}
 
 \maketitle
 
 \begin{abstract}
-Las mediciones de potencia y temperatura en servidores de centros de datos se registran a intervalos discretos, lo que impide observar directamente la evolución continua del procesador entre lecturas y determinar en qué instante alcanza un umbral operativo. Este trabajo implementa y valida un simulador térmico de primer orden para una unidad central de procesamiento refrigerada por aire, integrando tres métodos numéricos programados desde cero en GNU Octave: interpolación mediante spline cúbico natural para reconstruir la potencia y la temperatura del aire, integración temporal mediante Runge-Kutta de cuarto orden y localización del primer cruce del umbral mediante bisección. En el caso analítico de referencia, al reducir el paso de 20 a 10 y 5 segundos, el error máximo desciende desde 5,39 por diez elevado a menos cinco hasta 1,89 por diez elevado a menos siete grados Celsius, confirmando un orden empírico de convergencia cercano a cuatro, mientras la bisección estima el cruce de 87,136 segundos con un desvío de 0,0124 segundos bajo tolerancia de 0,1 segundos. En el rango recomendado por ASHRAE de 18 a 27 grados Celsius, elevar el aire de entrada reduce en 72,1 por ciento el tiempo hasta el umbral. Finalmente, frente a mediciones públicas de RISE con muestreo cada 300 segundos, el modelo alcanza una raíz del error cuadrático medio de 2,06 grados Celsius fuera del ajuste y sitúa el cruce en 2205,90 segundos frente al intervalo medido de 1800 a 2100 segundos.
+Las mediciones de potencia y temperatura de un servidor se registran a intervalos discretos, lo que dificulta estimar la evolución térmica de la unidad central de procesamiento y el instante en que alcanza un umbral. Se implementó un modelo térmico de primer orden en GNU Octave. Un spline cúbico natural reconstruye la potencia y la temperatura del aire de entrada, Runge-Kutta de cuarto orden integra el balance de energía y la bisección localiza el primer cruce detectable. En el caso analítico, al reducir el paso de 20 a 5 segundos, el error máximo de temperatura disminuyó de 0,0000539 a 0,000000189 grados Celsius. Con una tolerancia de 0,1 segundos, el error del tiempo de cruce fue de 0,0124 segundos. En el tramo de evaluación de RISE, el raíz del error cuadrático medio fue de 2,06 grados Celsius. Para un umbral de prueba de 79 grados Celsius, el modelo estimó el cruce a los 2205,90 segundos, después del intervalo observado entre 1800 y 2100 segundos. La diferencia limita la precisión con la que el modelo puede estimar eventos térmicos entre mediciones.
 \end{abstract}
 
 \begin{IEEEkeywords}
-bisección, capacidad térmica concentrada, centro de datos, Runge–Kutta, spline cúbico.
+bisección, capacidad térmica concentrada, centros de datos, refrigeración por aire, Runge-Kutta, spline cúbico.
 \end{IEEEkeywords}
 
 \section{Introducción}
 
-La gestión térmica en centros de datos influye directamente en la confiabilidad del hardware y en el consumo energético de los sistemas de climatización. Cuando aumenta la carga computacional de un servidor refrigerado por aire, se incrementa la potencia eléctrica disipada por su procesador y, en consecuencia, su temperatura. Debido a la inercia térmica del encapsulado, el disipador y la estructura asociada, la temperatura no responde de manera instantánea, sino con un retardo transitorio que determina cuánto tiempo dispone el sistema antes de cruzar un umbral de alerta o estrangulamiento térmico.
+La gestión térmica de un centro de datos influye en la confiabilidad de los equipos y en el consumo de energía de la climatización \cite{ashrae,wang}. Cuando cambia la potencia que disipa un procesador, la temperatura responde con un retardo asociado a la energía que almacena el conjunto térmico \cite{lin,erden}. Este retardo afecta el tiempo que tarda la CPU en alcanzar un umbral de interés.
 
-En la operación real, los registros de telemetría de potencia y temperatura se adquieren a intervalos discretos que pueden abarcar desde segundos hasta varios minutos. Esta discretización plantea un problema numérico acoplado: primero es necesario reconstruir de forma continua las entradas entre muestras, luego integrar la ecuación diferencial que gobierna el balance de energía y, por último, localizar con precisión controlada el instante en que la trayectoria térmica cruza un umbral dado.
+Los ensayos de refrigeración de RISE, por ejemplo, registran potencia y temperaturas a intervalos de cinco minutos \cite{rise}. Para estimar la temperatura entre lecturas, este trabajo reconstruye las entradas, integra el balance de energía y localiza el primer cruce del umbral detectable en la malla de simulación.
 
-La literatura reciente respalda el uso de modelos de capacidad térmica concentrada (modelos RC) para capturar esta dinámica con bajo costo computacional. Lin \textit{et al.} \cite{lin} relacionaron la temperatura de la CPU con su potencia y la temperatura del aire de entrada mediante una resistencia y una capacidad térmicas efectivas en el contexto de asignación energética de máquinas virtuales. Erden \textit{et al.} \cite{erden} propusieron metodologías experimentales para identificar parámetros térmicos concentrados de servidores refrigerados por aire a partir de mediciones externas. Por su parte, Wang \textit{et al.} \cite{wang} formularon sistemas diferenciales para centros de datos contenidos y contrastaron sus predicciones frente a registros físicos de un clúster. En cuanto a condiciones operativas, las directrices de ASHRAE TC 9.9 \cite{ashrae} fijan un intervalo recomendado de $18$ a $27\,{}^\circ\mathrm{C}$ para el aire de entrada de equipos de procesamiento de datos. Asimismo, Ebrahimpour Ahmadi \textit{et al.} \cite{ahmadi,rise} publicaron ensayos abiertos de refrigeración en servidores bajo cambios escalonados de carga en las instalaciones de RISE, los cuales permiten contrastar modelos térmicos frente a mediciones reales.
+Lin \textit{et al.} \cite{lin} relacionaron la temperatura de la CPU con su potencia y con el aire de entrada mediante un modelo de resistencia y capacidad térmicas. Erden \textit{et al.} \cite{erden} propusieron estimar parámetros efectivos de servidores refrigerados por aire a partir de mediciones externas. Wang \textit{et al.} \cite{wang} formularon ecuaciones diferenciales para centros de datos contenidos y evaluaron sus predicciones con registros de un clúster. Estos trabajos sustentan el uso de un modelo térmico concentrado. Los ensayos abiertos de RISE permiten contrastar este enfoque con registros de un servidor sometido a cambios de carga \cite{ahmadi,rise}.
 
-El objetivo de este trabajo es diseñar, implementar y validar un simulador computacional que acople tres métodos numéricos clásicos programados desde cero en GNU Octave \cite{octave}—spline cúbico natural, Runge–Kutta de cuarto orden (RK4) y bisección—e integrarlos en una plataforma web interactiva capaz de ejecutar trazas paso a paso y recibir archivos CSV externos. El estudio se circunscribe a una CPU refrigerada por aire en regímenes donde una resistencia térmica efectiva constante constituye una aproximación razonable.
+El objetivo es implementar y evaluar un simulador de la temperatura de una CPU refrigerada por aire. Para ello se programan en GNU Octave \cite{octave} el spline cúbico natural, el método de Runge-Kutta de cuarto orden (RK4) y la bisección. La interfaz web admite datos en CSV y presenta valores intermedios de los métodos. El estudio se limita a una CPU y a condiciones en las que una resistencia térmica efectiva constante constituye una aproximación razonable.
 
 El resto del artículo se organiza de la siguiente manera. La Sección~\ref{sec:modelo} formula el modelo térmico y su solución analítica de referencia. La Sección~\ref{sec:metodologia} describe el flujo de cálculo, los tres métodos numéricos y la arquitectura de software implementada. La Sección~\ref{sec:resultados} presenta los experimentos realizados, las tablas de convergencia, el análisis de sensibilidad y el contraste experimental con RISE. Por último, la Sección~\ref{sec:conclusiones} resume las conclusiones y las líneas de trabajo futuro.
 
 \section{Formulación Matemática}
 \label{sec:modelo}
 
+La respuesta térmica se representa mediante un balance de energía de un solo nodo. En esta sección se definen los parámetros efectivos y se obtiene una solución analítica para comprobar la integración y la detección del cruce.
+
 \subsection{Balance de energía del procesador}
 
-Sea $T(t)$ la temperatura de la CPU, $T_a(t)$ la temperatura del aire que ingresa al servidor y $P(t)$ la potencia eléctrica disipada por la CPU, utilizada como aproximación de la generación térmica interna. Al modelar el conjunto procesador-disipador como un único nodo térmico con parámetros efectivos constantes, el principio de conservación de la energía establece la ecuación diferencial ordinaria (EDO) lineal de primer orden \cite{lin}
+Sea $T(t)$ la temperatura de la CPU, $T_a(t)$ la temperatura del aire que ingresa al servidor y $P(t)$ la potencia eléctrica disipada por la CPU, utilizada como aproximación de la generación térmica interna. Al modelar el conjunto procesador-disipador como un único nodo térmico con parámetros efectivos constantes, el principio de conservación de la energía establece la ecuación diferencial ordinaria (EDO) lineal de primer orden \cite{lin,erden}
 \begin{equation}
  C\frac{\mathrm{d}T}{\mathrm{d}t}
    = P(t)-\frac{T(t)-T_a(t)}{R},\quad T(0)=T_0,
@@ -91,7 +94,7 @@ donde $C$ es la capacidad térmica efectiva en $\mathrm{J/K}$, $R$ es la resiste
 
 \subsection{Solución analítica de referencia}
 
-Cuando la potencia $P$ y la temperatura del aire de entrada $T_a$ permanecen constantes durante el horizonte de estudio, la ecuación \eqref{eq:balance} admite la solución analítica cerrada
+Al integrar \eqref{eq:balance} con potencia $P$ y aire de entrada $T_a$ constantes se obtiene la solución exponencial del modelo RC \cite[sec.~3.1.2]{lin}
 \begin{equation}
  T(t)=T_\infty+(T_0-T_\infty)\exp\!\left(-\frac{t}{RC}\right),
  \label{eq:exacta}
@@ -156,7 +159,7 @@ Para integrar \eqref{eq:balance} en pasos más finos que el periodo de muestreo 
  S_i(t)=a_i+b_i(t-t_i)+c_i(t-t_i)^2+d_i(t-t_i)^3,
  \label{eq:polinomio-spline}
 \end{equation}
-que interpola exactamente los nodos $(t_i,y_i)$ y preserva la continuidad de $S$, $S'$ y $S''$ en los nodos interiores \cite{deboor}. Al desconocerse las pendientes reales en los extremos de la serie, se imponen las condiciones naturales $M_0=M_n=0$, donde $M_i=S''(t_i)$. Con $\Delta_i=t_{i+1}-t_i$, las curvaturas interiores satisfacen el sistema tridiagonal
+que interpola exactamente los nodos $(t_i,y_i)$ y preserva la continuidad de $S$, $S'$ y $S''$ en los nodos interiores \cite{deboor}. Como no se conocen las pendientes de los extremos, se usa la condición natural $M_0=M_n=0$, donde $M_i=S''(t_i)$. Con $\Delta_i=t_{i+1}-t_i$, la continuidad de las pendientes da el sistema tridiagonal \cite[cap.~IV]{deboor}
 \begin{align}
  &\Delta_{i-1}M_{i-1}+2(\Delta_{i-1}+\Delta_i)M_i
      +\Delta_iM_{i+1} \notag\\
@@ -166,11 +169,11 @@ que interpola exactamente los nodos $(t_i,y_i)$ y preserva la continuidad de $S$
  \right),\quad 1\le i<n.
  \label{eq:spline}
 \end{align}
-La rutina \texttt{spline\_natural.m} resuelve \eqref{eq:spline} mediante eliminación de Thomas en tiempo $O(n)$ y calcula los coeficientes $(a_i,b_i,c_i,d_i)$ para evaluar cualquier instante con \texttt{evaluar\_spline.m}. Debido a que la continuidad $C^2$ puede introducir ligeras sobreoscilaciones cerca de escalones abruptos de carga \cite{fritsch}, el motor verifica en cada evaluación que la potencia interpolada no descienda a valores negativos y se evalúa su error frente a la interpolación lineal sobre muestras retiradas.
+La rutina \texttt{spline\_natural.m} resuelve \eqref{eq:spline} con una eliminación tridiagonal en tiempo $O(n)$. Cada ecuación involucra el nodo anterior, el actual y el siguiente, por lo que basta una pasada de eliminación y otra de sustitución \cite{burden}. Un spline suave puede sobrepasar los valores de las muestras cerca de un escalón \cite{fritsch}. Por ello se compara con la interpolación lineal sobre muestras retiradas y se rechazan valores negativos de potencia en las evaluaciones del integrador.
 
 \subsection{Integración temporal mediante Runge–Kutta de cuarto orden}
 
-Expresando \eqref{eq:balance} en forma normal $T'=f(t,T)$, donde $f(t,T)=\big[P(t)-(T-T_a(t))/R\big]/C$ utiliza las entradas interpoladas, se construye una malla temporal mediante \texttt{malla\_tiempo.m} que incluye todos los nodos originales de muestreo y subdivide cada intervalo con un tamaño de paso acotado por el paso máximo $h$ solicitado y por un límite de estabilidad proporcional a $\tau=RC$. En cada paso $[t_j, t_{j+1}]$ con $h_j=t_{j+1}-t_j$, \texttt{paso\_rk4.m} evalúa las cuatro pendientes clásicas de RK4 \cite{hairer}:
+El balance \eqref{eq:balance} se expresa como $T'=f(t,T)$ con $f(t,T)=[P(t)-(T-T_a(t))/R]/C$. La malla incluye los instantes de muestreo y subdivide cada intervalo en pasos iguales que no exceden el máximo solicitado $h$. Con $h_j=t_{j+1}-t_j$, \texttt{paso\_rk4.m} evalúa las cuatro pendientes del método clásico \cite{hairer}
 \begin{align}
  k_1 &= f(t_j,T_j),\notag\\
  k_2 &= f\!\left(t_j+\tfrac{h_j}{2},\,T_j+\tfrac{h_j}{2}k_1\right),\notag\\
@@ -179,20 +182,20 @@ Expresando \eqref{eq:balance} en forma normal $T'=f(t,T)$, donde $f(t,T)=\big[P(
  T_{j+1} &= T_j+\frac{h_j}{6}(k_1+2k_2+2k_3+k_4).
  \label{eq:rk4}
 \end{align}
-RK4 ofrece un error global de orden $O(h^4)$ para soluciones suaves y requiere evaluar las entradas en el punto medio $t_j+h_j/2$, justificando directamente el acoplamiento con el spline cúbico.
+RK4 tiene error global de orden $O(h^4)$ bajo condiciones de suavidad \cite{hairer}. Las dos etapas intermedias usan $P(t)$ y $T_a(t)$ en $t_j+h_j/2$, donde el spline proporciona valores entre muestras. Para el balance térmico, la diferencia entre dos trayectorias con las mismas entradas decae con tasa $-1/\tau$. Al aplicar RK4 a esa diferencia se obtiene el factor de amplificación $\sum_{k=0}^{4}(-h_j/\tau)^k/k!$. Su módulo es menor o igual que uno hasta $h_j/\tau\approx2.785$ sobre este eje \cite{hairer,stabilidad}. El programa rechaza una malla si algún paso supera $2.5\tau$, margen adoptado para el estudio. La convergencia se comprueba por separado, pues la estabilidad por sí sola no fija la precisión.
 
 \subsection{Localización del cruce mediante bisección}
 
-Para estimar el primer instante en que el procesador alcanza un umbral configurable $T_{\mathrm{umbral}}$, se define la función escalar $g(t)=T(t)-T_{\mathrm{umbral}}$. La función \texttt{cruce\_biseccion.m} recorre los nodos de la malla de RK4 y localiza el primer par consecutivo $[t_j, t_{j+1}]$ con cambio de signo ($g(t_j)g(t_{j+1})<0$) o coincidencia exacta en un nodo. Si no existe ningún cambio de signo en el dominio simulado, el algoritmo informa explícitamente el estado \texttt{sin\_cruce}.
+Se define $g(t)=T(t)-T_{\mathrm{umbral}}$. La rutina \texttt{cruce\_biseccion.m} busca una coincidencia en un nodo o el primer intervalo de la malla cuyos extremos tienen signos opuestos. Para una función continua, ese cambio de signo encierra al menos una raíz \cite[sec.~2.1]{burden}. Un cruce entre nodos que no cambie el signo en los extremos puede quedar sin detectar.
 
-Una vez identificado el intervalo inicial $[a_0,b_0]=[t_j,t_{j+1}]$, cada iteración de bisección calcula el punto medio $m_k=(a_k+b_k)/2$ y evalúa $g(m_k)$ aplicando un paso fraccionario de RK4 de longitud $m_k-t_j$ desde el estado conocido $(t_j, T_j)$. Esto garantiza una extensión continua coherente con la integración numérica en ambos extremos. El subintervalo que conserva el cambio de signo se retiene hasta que $b_k-a_k \le \mathrm{tol}$ \cite{burden}, asegurando una reducción exacta del ancho a la mitad por iteración y devolviendo el punto medio final junto con la tabla completa de iteraciones.
+En un intervalo detectado $[t_j,t_{j+1}]$, se evalúa $g(m_k)$ en el punto medio $m_k$ mediante un paso fraccionario de RK4 desde $(t_j,T_j)$. Esa extensión coincide con la solución numérica en ambos extremos del paso. La bisección conserva el intervalo que encierra la raíz y reduce su ancho a la mitad, salvo si encuentra un cero exacto \cite[sec.~2.1]{burden}. Al terminar, la distancia entre el punto medio y una raíz encerrada de la trayectoria numérica es a lo sumo la mitad del ancho final. Esa cota corresponde a la búsqueda y es distinta del error de integración y de la incertidumbre de las mediciones.
 
 \subsection{Arquitectura del software y verificación de calidad}
 
 La plataforma separa el núcleo matemático de la capa de servicio e interfaz en tres módulos dentro del repositorio:
 \begin{itemize}
  \item \textit{Núcleo numérico} (\texttt{backend/octave/}): contiene \texttt{spline\_natural.m}, \texttt{evaluar\_spline.m}, \texttt{malla\_tiempo.m}, \texttt{paso\_rk4.m}, \texttt{cruce\_biseccion.m}, \texttt{respuesta\_termica.m} y la batería matemática automatizada \texttt{verificar.m}.
- \item \textit{Servicio API} (\texttt{backend/app/}): implementado en FastAPI (Python~3.13), valida esquemas, límites físicos y archivos CSV de usuario (\texttt{tiempo\_s,potencia\_w,aire\_c} y opcionalmente \texttt{cpu\_c}), invoca \texttt{octave-cli} con control de concurrencia y tiempo límite, y devuelve tanto las series simuladas como las trazas paso a paso de cada método.
+ \item \textit{Servicio API} (\texttt{backend/app/}): implementado en FastAPI (Python~3.13) \cite{fastapi}, valida esquemas, límites físicos y archivos CSV de usuario (\texttt{tiempo\_s,potencia\_w,aire\_c} y opcionalmente \texttt{cpu\_c}), invoca \texttt{octave-cli} con control de concurrencia y tiempo límite, y devuelve tanto las series simuladas como las trazas paso a paso de cada método.
  \item \textit{Interfaz interactiva} (\texttt{frontend/}): desarrollada con Astro, TypeScript y Tailwind CSS. Permite seleccionar casos precargados o subir CSV propios, visualizar la evolución animada en tres etapas sincronizadas con los coeficientes del spline, las pendientes $k_1$–$k_4$ de RK4, las iteraciones de bisección y la salida de consola de GNU Octave, y exportar resultados en CSV y PNG.
 \end{itemize}
 
@@ -203,13 +206,15 @@ Todas las pruebas se ejecutaron de manera reproducible con el guion \texttt{arti
 
 \subsection{Preparación de datos y parámetros}
 
-Para la verificación analítica se adoptaron $R=0.34\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$ reportados en el caso de simulación de Lin \textit{et al.} \cite{lin} ($\tau=115.6\,\mathrm{s}$), con entradas constantes $P=100\,\mathrm{W}$, $T_a=25\,{}^\circ\mathrm{C}$, condición inicial $T_0=42\,{}^\circ\mathrm{C}$ y umbral $T_{\mathrm{umbral}}=51\,{}^\circ\mathrm{C}$ en un horizonte de $600\,\mathrm{s}$. De \eqref{eq:exacta} y \eqref{eq:cruce-exacto} resultan $T_\infty=59\,{}^\circ\mathrm{C}$ y $t_*=87.136020\,\mathrm{s}$.
+Para la verificación se emplearon $R=0.34\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$, reportados por Lin \textit{et al.} \cite[tabla~2]{lin}. Se definió un escenario de prueba con potencia constante de $100\,\mathrm{W}$, aire a $25\,{}^\circ\mathrm{C}$ y condición inicial de $42\,{}^\circ\mathrm{C}$. El umbral de $51\,{}^\circ\mathrm{C}$ permite comprobar el cruce porque queda entre la temperatura inicial y el equilibrio. En el intervalo de $600\,\mathrm{s}$, \eqref{eq:exacta} y \eqref{eq:cruce-exacto} dan $T_\infty=59\,{}^\circ\mathrm{C}$ y $t_*=87.136020\,\mathrm{s}$.
 
-Para el contraste experimental se extrajo el caso~1 de refrigeración solo por aire del conjunto público de RISE \cite{ahmadi,rise}, verificando la integridad del archivo comprimido mediante su suma MD5 (\texttt{a4f36e66f19244f00a449428104c8e97}). Se conservaron las lecturas del mismo procesador (\texttt{cpu\_power\_W\_\_srv1\_cpu1}, \texttt{cpu\_temp\_C\_\_srv1\_cpu1}) y del aire de entrada de ese servidor (\texttt{server\_inlet\_temp\_C\_\_srv1}), registradas cada $300\,\mathrm{s}$. El caso completo abarca $249$ muestras ($20.67\,\mathrm{h}$), mientras el tramo de demostración (\texttt{rise\_demo.csv}) selecciona $19$ observaciones consecutivas ($5400\,\mathrm{s}$) centradas en un descenso escalonado de carga. La resistencia efectiva de ese tramo se estimó mediante regresión sin intercepto de $T-T_a\approx RP$ sobre las primeras cinco muestras estacionarias ($0$–$1200\,\mathrm{s}$), obteniendo $R=0.5162\,\mathrm{K/W}$. Dado que el muestreo de $300\,\mathrm{s}$ supera la constante de tiempo de referencia ($\tau=115.6\,\mathrm{s}$), se conservó $C=340\,\mathrm{J/K}$ como supuesto físico ($\tau_{\mathrm{RISE}}=175.51\,\mathrm{s}$) y se evaluó la concordancia exclusivamente en las $14$ muestras posteriores al ajuste.
+Se analizó el caso~1 de RISE con refrigeración solo por aire \cite{ahmadi,rise}. Se verificó el MD5 del ZIP publicado y se extrajeron la potencia y la temperatura de CPU1 del servidor~1, junto con el aire de entrada de ese mismo servidor. El caso completo reúne $249$ muestras cada $300\,\mathrm{s}$ ($20.67\,\mathrm{h}$). El tramo de demostración reúne $19$ muestras consecutivas ($5400\,\mathrm{s}$) en torno a un descenso de carga.
+
+La estimación de parámetros a partir de series medidas tiene antecedentes en Erden \textit{et al.} \cite{erden} y Wang \textit{et al.} \cite{wang}. En este trabajo se aproxima el inicio del tramo como casi estacionario y se ajusta $T-T_a\approx RP$ sin intercepto con las cinco primeras muestras. Así se obtiene $R=0.5162\,\mathrm{K/W}$. Las $14$ lecturas siguientes se reservan para la evaluación. Como la separación entre registros es mayor que la constante de tiempo de referencia ($115.6\,\mathrm{s}$), se conserva $C=340\,\mathrm{J/K}$ \cite{lin} como supuesto para el ensayo. El valor de $\tau=175.51\,\mathrm{s}$ para RISE se deduce de esa elección y del $R$ ajustado.
 
 \subsection{Reconstrucción de entradas por spline cúbico natural}
 
-Siguiendo el protocolo, se retiraron muestras interiores de forma periódica en ambos conjuntos de RISE ($5$ de $19$ en el tramo de demostración y $62$ de $249$ en el caso completo) y se comparó la reconstrucción del spline cúbico natural frente a la interpolación lineal por tramos. La Tabla~\ref{tab:interpolacion} resume la raíz del error cuadrático medio (RMSE) en las muestras retiradas y el rango de potencia interpolada sobre una malla fina.
+Siguiendo el protocolo, se retiraron muestras interiores de forma periódica en ambos conjuntos de RISE ($5$ de $19$ en el tramo de demostración y $62$ de $249$ en el caso completo) y se comparó la reconstrucción del spline cúbico natural frente a la interpolación lineal por tramos. La Tabla~\ref{tab:interpolacion} resume la raíz del error cuadrático medio (RMSE) en las muestras retiradas y el rango estimado en una malla fina para el spline ajustado con todas las muestras.
 
 \begin{table}[t]
 \centering
@@ -240,7 +245,7 @@ Potencia negativa & \multicolumn{2}{c}{No} & \multicolumn{2}{c}{No} \\
 \label{fig:interpolacion}
 \end{figure}
 
-Los resultados revelan un hallazgo numéricamente relevante: en series con escalones abruptos de carga, la interpolación lineal presentó menor RMSE que el spline cúbico natural ($3.38$ frente a $4.40\,\mathrm{W}$ en el tramo demo y $4.55$ frente a $5.47\,\mathrm{W}$ en el caso completo). Como muestra la Fig.~\ref{fig:interpolacion}, la exigencia de continuidad en la segunda derivada del spline produce ligeras sobreoscilaciones junto al escalón entre $1800$ y $2400\,\mathrm{s}$, ampliando el rango interpolado a $[72.68, 99.60]\,\mathrm{W}$ frente al rango medido $[73, 99]\,\mathrm{W}$ (y a $[18.90, 132.00]\,\mathrm{W}$ en el caso completo), sin incurrir en valores negativos. Este comportamiento coincide con la teoría clásica de splines \cite{deboor} y justifica evaluar interpoladores cúbicos monótonos en extensiones futuras \cite{fritsch}.
+En los dos conjuntos, la interpolación lineal obtuvo un RMSE de potencia menor que el spline: $3.38$ frente a $4.40\,\mathrm{W}$ en el tramo de demostración y $4.55$ frente a $5.47\,\mathrm{W}$ en el caso completo. La Fig.~\ref{fig:interpolacion} compara las curvas construidas con las muestras conservadas. Por separado, la Tabla~\ref{tab:interpolacion} muestra que, al ajustar el spline con todas las muestras, su rango rebasa el de las observaciones en puntos de la malla fina. En esa inspección no se encontró potencia negativa. La diferencia de RMSE respalda la conveniencia de probar interpolación que conserve la forma cerca de cambios bruscos \cite{fritsch}.
 
 \subsection{Convergencia de RK4 y localización del cruce}
 
@@ -264,7 +269,7 @@ $5$  & $1.890\times10^{-7}$ & $4.05$ & $6$ & $0.01242\,\mathrm{s}$ & $1.94\times
 \end{tabular}
 \end{table}
 
-Respecto a la bisección, con tolerancia $\mathrm{tol}=0.1\,\mathrm{s}$ las tres mallas finalizan en un intervalo de ancho $0.078125\,\mathrm{s}$ y punto medio $87.148438\,\mathrm{s}$ (error absoluto $0.01242\,\mathrm{s}$), reduciendo en una iteración el esfuerzo cada vez que se divide $h$ por dos ($8, 7$ y $6$ iteraciones). Al refinar la tolerancia a $10^{-4}\,\mathrm{s}$, el error temporal cae hasta $7.06\times10^{-4}\,\mathrm{s}$ para $h=20\,\mathrm{s}$ y hasta $1.94\times10^{-5}\,\mathrm{s}$ para $h=10\,\mathrm{s}$, separando claramente la contribución de RK4 de la cota de parada de bisección. La Tabla~\ref{tab:biseccion} detalla la traza completa de las ocho iteraciones registradas por GNU Octave para $h=20\,\mathrm{s}$, mostrando la reducción geométrica exacta del intervalo $[80,100]\,\mathrm{s}$. Adicionalmente, las pruebas de borde confirmaron que un umbral fuera del rango ($90\,{}^\circ\mathrm{C}$) reporta \texttt{sin\_cruce} sin excepciones y que un umbral igual a la condición inicial ($42\,{}^\circ\mathrm{C}$) devuelve $t=0\,\mathrm{s}$ en $0$ iteraciones.
+Respecto a la bisección, con tolerancia $\mathrm{tol}=0.1\,\mathrm{s}$ las tres mallas finalizan en un intervalo de ancho $0.078125\,\mathrm{s}$ y punto medio $87.148438\,\mathrm{s}$ (error absoluto $0.01242\,\mathrm{s}$), reduciendo en una iteración el esfuerzo cada vez que se divide $h$ por dos ($8, 7$ y $6$ iteraciones). Al refinar la tolerancia a $10^{-4}\,\mathrm{s}$, el error temporal cae hasta $7.06\times10^{-4}\,\mathrm{s}$ para $h=20\,\mathrm{s}$ y hasta $1.94\times10^{-5}\,\mathrm{s}$ para $h=10\,\mathrm{s}$, lo que permite examinar el efecto del tamaño de paso con una menor contribución de la tolerancia de búsqueda. La Tabla~\ref{tab:biseccion} detalla la traza completa de las ocho iteraciones registradas por GNU Octave para $h=20\,\mathrm{s}$, mostrando la reducción geométrica exacta del intervalo $[80,100]\,\mathrm{s}$. Adicionalmente, las pruebas de borde confirmaron que un umbral fuera del rango ($90\,{}^\circ\mathrm{C}$) reporta \texttt{sin\_cruce} sin excepciones y que un umbral igual a la condición inicial ($42\,{}^\circ\mathrm{C}$) devuelve $t=0\,\mathrm{s}$ en $0$ iteraciones.
 
 \begin{table}[t]
 \centering
@@ -295,11 +300,11 @@ Respecto a la bisección, con tolerancia $\mathrm{tol}=0.1\,\mathrm{s}$ las tres
 
 \subsection{Sensibilidad al aire de entrada en el rango ASHRAE}
 
-Para ilustrar la utilidad ingenieril del simulador en la toma de decisiones operativas, se mantuvo constante la carga ($P=100\,\mathrm{W}$, $T_0=42\,{}^\circ\mathrm{C}$, $T_{\mathrm{umbral}}=51\,{}^\circ\mathrm{C}$, $h=10\,\mathrm{s}$) y se varió la temperatura del aire de entrada $T_a$ entre $18$ y $27\,{}^\circ\mathrm{C}$, correspondiente a la envolvente recomendada por ASHRAE para servidores de clases A1–A4 \cite{ashrae}. Como se aprecia en la Fig.~\ref{fig:conv-sens}(b), elevar $T_a$ de $18$ a $27\,{}^\circ\mathrm{C}$ desplaza el equilibrio de $52$ a $61\,{}^\circ\mathrm{C}$ y recorta el tiempo disponible antes de alcanzar el umbral de $266.18$ a $74.19\,\mathrm{s}$, una reducción del $72.1\%$. En todos los puntos evaluados, la discrepancia entre la simulación numérica y \eqref{eq:cruce-exacto} fue inferior a $0.005\,\mathrm{s}$.
+Para ilustrar la utilidad ingenieril del simulador en la toma de decisiones operativas, se mantuvo constante la carga ($P=100\,\mathrm{W}$, $T_0=42\,{}^\circ\mathrm{C}$, $T_{\mathrm{umbral}}=51\,{}^\circ\mathrm{C}$, $h=10\,\mathrm{s}$) y se varió la temperatura del aire de entrada $T_a$ entre $18$ y $27\,{}^\circ\mathrm{C}$, correspondiente a la envolvente recomendada por ASHRAE para servidores de clases A1 a A4 \cite{ashrae}. Este rango se refiere al aire de entrada. El umbral de $51\,{}^\circ\mathrm{C}$ es una condición del caso de prueba. Como se aprecia en la Fig.~\ref{fig:conv-sens}(b), elevar $T_a$ de $18$ a $27\,{}^\circ\mathrm{C}$ desplaza el equilibrio de $52$ a $61\,{}^\circ\mathrm{C}$ y recorta el tiempo disponible antes de alcanzar el umbral de $266.18$ a $74.19\,\mathrm{s}$, una reducción del $72.1\%$. En todos los puntos evaluados, la discrepancia entre la simulación numérica y \eqref{eq:cruce-exacto} fue inferior a $0.005\,\mathrm{s}$.
 
 \subsection{Contraste experimental con RISE y plataforma web}
 
-Al aplicar el simulador al tramo de demostración de RISE ($h=10\,\mathrm{s}$, $T_{\mathrm{umbral}}=79\,{}^\circ\mathrm{C}$, $R=0.5162\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$), la curva simulada sigue adecuadamente la caída térmica tras el cambio de carga (Fig.~\ref{fig:rise}). Sobre las $14$ observaciones posteriores al intervalo de ajuste ($1500$–$5400\,\mathrm{s}$), el modelo obtuvo un RMSE de $2.0608\,{}^\circ\mathrm{C}$ y un error absoluto medio (MAE) de $1.3885\,{}^\circ\mathrm{C}$, con un pico de error de $4.95\,{}^\circ\mathrm{C}$ justo durante la transición rápida de $1500\,\mathrm{s}$.
+Con $h=10\,\mathrm{s}$, $R=0.5162\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$, la simulación reproduce la caída general de temperatura en RISE (Fig.~\ref{fig:rise}). En las $14$ observaciones reservadas ($1500$ a $5400\,\mathrm{s}$) se obtuvo un RMSE de $2.0608\,{}^\circ\mathrm{C}$, un error absoluto medio de $1.3885\,{}^\circ\mathrm{C}$ y un error máximo de $4.95\,{}^\circ\mathrm{C}$ en $1500\,\mathrm{s}$. Se utiliza $79\,{}^\circ\mathrm{C}$ como umbral de prueba para estudiar el descenso.
 
 \begin{figure}[t]
 \centering
@@ -308,16 +313,16 @@ Al aplicar el simulador al tramo de demostración de RISE ($h=10\,\mathrm{s}$, $
 \label{fig:rise}
 \end{figure}
 
-La bisección ubicó el cruce descendente en $2205.90\,\mathrm{s}$ ($7$ iteraciones, ancho final $0.0781\,\mathrm{s}$), mientras las mediciones discretas de RISE lo acotan entre $1800$ y $2100\,\mathrm{s}$ ($81\,{}^\circ\mathrm{C}$ y $78\,{}^\circ\mathrm{C}$, respectivamente). El desfase de aproximadamente $106\,\mathrm{s}$ respecto al límite superior del intervalo observado es coherente con la incertidumbre introducida por el periodo de muestreo de $300\,\mathrm{s}$ y por el uso de una capacidad térmica fija de literatura sin ajuste dinámico del caudal de ventilación.
+La bisección ubicó el cruce descendente en $2205.90\,\mathrm{s}$ ($7$ iteraciones, intervalo final de $0.0781\,\mathrm{s}$). El primer par de lecturas que enmarca ese descenso va de $81$ a $78\,{}^\circ\mathrm{C}$ entre $1800$ y $2100\,\mathrm{s}$. La estimación queda $105.90\,\mathrm{s}$ después del extremo superior observado. La separación entre lecturas limita la resolución del instante medido. El diseño del ensayo no permite atribuir el retraso de la simulación a una sola causa. Entre los supuestos que pueden influir están la capacidad térmica fija y la representación de la disipación con una resistencia constante \cite{erden,wang}.
 
-La Tabla~\ref{tab:experimental} compara este resultado con el caso completo de RISE ($249$ muestras, $20.67\,\mathrm{h}$) y con el ensayo complementario BMCData ($55$ muestras, $593\,\mathrm{s}$). En el registro completo de RISE, mantener la resistencia ajustada del tramo corto eleva el RMSE a $3.0044\,{}^\circ\mathrm{C}$, mientras un ajuste global ($R=0.5017\,\mathrm{K/W}$) lo reduce a $2.7761\,{}^\circ\mathrm{C}$, reflejando la variación moderada de la transferencia convectiva a lo largo de distintos niveles de carga. En el ensayo BMCData, donde la potencia corresponde al servidor completo y se modela con $R=0.025\,\mathrm{K/W}$, el RMSE resulta de $0.8632\,{}^\circ\mathrm{C}$, conservándose debidamente etiquetado en la interfaz como aproximación.
+La Tabla~\ref{tab:experimental} incluye también el registro completo de RISE y el ensayo BMCData \cite{bmc}. En el caso completo, el RMSE es de $3.0044\,{}^\circ\mathrm{C}$ con la resistencia del tramo corto y de $2.7761\,{}^\circ\mathrm{C}$ con un ajuste global ($R=0.5017\,\mathrm{K/W}$). El primer cálculo incluye las muestras usadas para ajustar el tramo corto y el segundo utiliza el registro completo tanto para ajustar como para medir el error. Por ello ambos valores describen el ajuste en ese registro. En BMCData se usa la suma de la potencia de las dos fuentes del servidor como aproximación para la CPU. El RMSE de $0.8632\,{}^\circ\mathrm{C}$ se interpreta dentro de ese escenario complementario.
 
 \begin{table}[t]
 \centering
 \caption{Resumen del contraste experimental sobre series medidas}
 \label{tab:experimental}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Conjunto} & \textbf{Muest.} & $R$ (K/W) & \textbf{RMSE ($^\circ$C)} & \textbf{Cruce sim. / med. (s)} \\
@@ -325,41 +330,42 @@ La Tabla~\ref{tab:experimental} compara este resultado con el caso completo de R
 RISE demo (eval.) & $19$ ($14$) & $0.5162$ & $2.0608$ & $2205.9$ / $[1800,2100]$ \\
 RISE caso 1 ($R$ demo) & $249$ & $0.5162$ & $3.0044$ & $29805.9$ / $[29400,29700]$ \\
 RISE caso 1 ($R$ glob.) & $249$ & $0.5017$ & $2.7761$ & — \\
-BMCData$^{\mathrm{a}}$ & $55$ & $0.0250$ & $0.8632$ & $26.4$ / $121.0$ \\
+BMCData$^{\mathrm{a}}$ & $55$ & $0.0250$ & $0.8632$ & $26.4$ / $121.0^{\mathrm{b}}$ \\
 \bottomrule
-\multicolumn{5}{@{}l@{}}{\scriptsize $^{\mathrm{a}}$Potencia medida a nivel de servidor completo (ensayo complementario).}
+\multicolumn{5}{@{}l@{}}{\scriptsize $^{\mathrm{a}}$Potencia medida a nivel de servidor completo.} \\
+\multicolumn{5}{@{}l@{}}{\scriptsize $^{\mathrm{b}}$Instante de la muestra registrada a $42\,{}^\circ\mathrm{C}$.}
 \end{tabular}
 \end{table}
 
-Finalmente, la Fig.~\ref{fig:interfaz} muestra la plataforma web operativa ejecutando el caso RISE sobre FastAPI y GNU Octave. La interfaz integra el panel de configuración y carga de CSV propio, los indicadores numéricos principales, la gráfica interactiva con animación por etapas y el panel unificado que despliega la fundamentación matemática, la tabla real de iteraciones y la salida de consola emitida por \texttt{ejecutar.m}. Todas las comprobaciones automatizadas (Octave \texttt{verificar.m}, cinco pruebas de integración ASGI en FastAPI, comprobación de tipos en Astro y verificación visual en navegador con Playwright) se ejecutaron sin errores.
+La Fig.~\ref{fig:interfaz} muestra la interfaz durante la simulación del caso RISE. La plataforma presenta coeficientes y pasos de RK4 representativos, las iteraciones de bisección y un resumen textual construido en Octave con los resultados de cada etapa. Se verificaron las rutinas numéricas mediante \texttt{verificar.m}, la integración de la API mediante solicitudes ASGI y la compilación y comprobación de tipos de Astro.
 
 \begin{figure*}[t]
 \centering
 \setlength{\fboxsep}{0pt}
 \setlength{\fboxrule}{0.4pt}
 \fbox{\includegraphics[height=0.45\textheight,keepaspectratio]{figuras/fig_interfaz.png}}
-\caption{Plataforma web funcional (Astro, FastAPI y GNU Octave) ejecutando el ensayo RISE: panel de configuración, indicadores numéricos, trayectoria térmica interactiva, tabla de iteraciones de bisección y salida real de consola de Octave.}
+\caption{Plataforma web funcional (Astro, FastAPI y GNU Octave) ejecutando el ensayo RISE: panel de configuración, indicadores numéricos, trayectoria térmica interactiva, tabla de iteraciones de bisección y resumen de cálculo generado en Octave.}
 \label{fig:interfaz}
 \end{figure*}
 
 \section{Conclusiones y Trabajo Futuro}
 \label{sec:conclusiones}
 
-Se desarrolló y validó un simulador térmico de primer orden para un procesador refrigerado por aire que acopla de forma transparente tres métodos numéricos implementados desde cero en GNU Octave y expuestos mediante una plataforma web interactiva. Los experimentos permiten establecer cuatro conclusiones principales:
+Se implementó un simulador térmico de primer orden para una CPU refrigerada por aire. Los métodos se verificaron con una solución analítica y se evaluó el modelo en un tramo de RISE reservado para el contraste.
 \begin{enumerate}
  \item \textit{Precisión numérica verificada:} RK4 alcanzó errores globales de hasta $1.89\times10^{-7}\,{}^\circ\mathrm{C}$ con $h=5\,\mathrm{s}$ y confirmó experimentalmente su orden de convergencia cuatro ($p=4.10$ y $4.05$). La bisección acoplada a pasos fraccionarios de RK4 garantizó el encierro de la raíz y redujo el error temporal a $0.0124\,\mathrm{s}$ (con $\mathrm{tol}=0.1\,\mathrm{s}$) y $1.94\times10^{-5}\,\mathrm{s}$ (con $\mathrm{tol}=10^{-4}\,\mathrm{s}$).
  \item \textit{Compromiso en la interpolación de carga:} el spline cúbico natural proporciona entradas suaves de clase $C^2$ para las evaluaciones intermedias de RK4 sin generar potencia negativa, pero sus ligeras sobreoscilaciones junto a escalones bruscos hicieron que la interpolación lineal obtuviera menor RMSE en las muestras retiradas de RISE ($3.38$ frente a $4.40\,\mathrm{W}$).
- \item \textit{Capacidad y límites frente a mediciones reales:} en el tramo evaluado de RISE el modelo logró un RMSE de $2.06\,{}^\circ\mathrm{C}$ fuera del ajuste y reprodujo la tendencia térmica general. Sin embargo, el muestreo de $300\,\mathrm{s}$ impide identificar con precisión la constante de tiempo transitoria y explica parte del desfase observado en el instante de cruce.
- \item \textit{Utilidad operativa:} el análisis de sensibilidad sobre el rango ASHRAE ($18$–$27\,{}^\circ\mathrm{C}$) cuantificó una reducción del $72.1\%$ en el margen temporal hasta el umbral al elevar el aire de entrada, evidenciando el valor práctico de combinar integración numérica y localización de raíces.
+ \item \textit{Capacidad y límites frente a mediciones reales:} en el tramo evaluado de RISE el modelo obtuvo un RMSE de $2.06\,{}^\circ\mathrm{C}$ fuera del ajuste y reprodujo la tendencia térmica general. Sin embargo, el muestreo de $300\,\mathrm{s}$ impide identificar con precisión la constante de tiempo transitoria y limita la interpretación del desfase en el instante de cruce.
+ \item \textit{Utilidad operativa:} el análisis de sensibilidad sobre el rango ASHRAE ($18$–$27\,{}^\circ\mathrm{C}$) cuantificó una reducción del $72.1\%$ en el margen temporal hasta el umbral al elevar el aire de entrada, para las entradas y el umbral del escenario analizado.
 \end{enumerate}
 
-Como trabajo futuro se propone incorporar interpolación cúbica monótona por tramos (PCHIP) \cite{fritsch} para eliminar las sobreoscilaciones en cambios escalonados de carga, implementar esquemas de paso adaptativo como Runge–Kutta–Fehlberg (RKF45) para optimizar el costo computacional en horizontes largos, y extender el modelo a redes térmicas de dos nodos con resistencia convectiva dependiente de la velocidad de los ventiladores.
+Como trabajo futuro se propone incorporar interpolación cúbica monótona por tramos \cite{fritsch,butland} para reducir sobreoscilaciones junto a cambios de carga, implementar esquemas de paso adaptativo como Runge–Kutta–Fehlberg (RKF45) para optimizar el costo computacional en horizontes largos, y extender el modelo a redes térmicas de dos nodos con resistencia convectiva dependiente de la velocidad de los ventiladores.
 
-\IEEEtriggeratref{7}
+\IEEEtriggeratref{11}
 \bibliographystyle{IEEE-conference-template-062824/IEEEtran}
 \bibliography{referencias}
 
 \section*{Declaración de uso de inteligencia artificial}
-Se utilizaron las herramientas OpenAI Codex y Google Antigravity (Gemini) como apoyo durante el desarrollo del proyecto para: localización y verificación de referencias bibliográficas, estructuración del perfil y borrador en \LaTeX, asistencia en la implementación modular de la interfaz web y de las pruebas automatizadas, así como revisión de estilo y formato IEEE. Todo el modelo matemático, la ejecución de experimentos en GNU Octave, la verificación numérica de los resultados y la revisión final del manuscrito fueron comprobados directamente sobre los datos y el código del repositorio.
+Se utilizaron las herramientas OpenAI Codex y Google Antigravity (Gemini) como apoyo durante el desarrollo del proyecto para: localización y verificación de referencias bibliográficas, estructuración del perfil y borrador en \LaTeX, asistencia en la implementación modular de la interfaz web y de las pruebas automatizadas, así como revisión de estilo y formato IEEE. Las cifras del estudio se obtuvieron al ejecutar los experimentos en GNU Octave con los datos del repositorio.
 
 \end{document}
