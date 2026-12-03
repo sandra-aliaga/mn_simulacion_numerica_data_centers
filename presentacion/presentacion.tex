@@ -67,6 +67,8 @@
 \graphicspath{{recursos/}{../articulo/figuras/}}
 \newcommand{\mensaje}[1]{\par\medskip{\color{unsa}\small\bfseries #1}\par}
 \newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\fuente}[1]{\nobreak\hspace{.22em}\hyperlink{fuente-#1}{\textcolor{unsa}{[#1]}}}
+\newcommand{\referencia}[2]{\par\noindent\hypertarget{fuente-#1}{\textbf{[#1]}}\enspace #2\par\medskip}
 \hypersetup{pdftitle={Simulación numérica de la respuesta térmica de un servidor},
   pdfsubject={Métodos Numéricos, trabajo final, versión C},
   pdfauthor={Sandra Gabriela Aliaga Chaiña}}
@@ -103,13 +105,13 @@
 \end{frame}
 }
 
-\bloque{PROBLEMA Y MODELO}{Problema y modelo}
+\bloque{PLANTEAMIENTO}{Planteamiento y fuente de datos}
 
-\begin{frame}{¿Cuándo alcanza la CPU una temperatura de interés?}
+\begin{frame}{Planteamiento y objetivo del estudio}
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \tagunsa{PROBLEMA}\par\medskip
-      En RISE hay una lectura cada cinco minutos. La carga cambia y la CPU tarda en responder.
+      La temperatura de una CPU responde con retardo a cambios de carga por la energía que almacena el conjunto térmico.\fuente{1}
       \vspace{.30cm}
 
       \tagunsa{OBJETIVO}\par\medskip
@@ -122,9 +124,36 @@
         Curva de temperatura, tiempo estimado de cruce y trazas para seguir el cálculo.
       \end{exampleblock}
   \end{columns}
-  \mensaje{Entre dos lecturas, el tiempo de cruce se estima mediante un modelo.}
+  \mensaje{El estudio se limita a una CPU refrigerada por aire y a su primer cruce detectable.}
   \note{Abrir con la pregunta del título. En la gráfica final se verá una estimación entre datos discretos y se comparará con el intervalo observado.}
 \end{frame}
+
+
+\begin{frame}{Procedencia y selección de los datos de RISE}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Institución y ensayo}
+        RISE (\textit{Research Institutes of Sweden}) es un instituto de investigación sueco. En un túnel de viento para servidores en Luleå, su equipo registró la respuesta a un descenso de carga.\fuente{2}\fuente{3}
+      \end{block}
+      \begin{exampleblock}{Caso seleccionado}
+        Se usó el caso 1, solo con refrigeración por aire. El análisis se centró en la CPU1 del servidor 1.\fuente{2}
+      \end{exampleblock}
+    \column{.48\textwidth}
+      \begin{block}{Variables registradas cada 300 s}
+        \begin{itemize}
+          \item Potencia de CPU, en \(\mathrm{W}\).
+          \item Temperatura del aire de entrada, en \({}^\circ\mathrm{C}\).
+          \item Temperatura de CPU, en \({}^\circ\mathrm{C}\).
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Series analizadas}
+        El registro completo contiene 249 muestras. Para la demostración se seleccionaron 19 lecturas consecutivas alrededor del cambio de carga.
+      \end{exampleblock}
+  \end{columns}
+  \note{Presentar RISE como la institución y Zenodo como el repositorio de datos. Aunque el estudio original también ensayó refrigeración líquida, el caso seleccionado corresponde a refrigeración solo por aire.}
+\end{frame}
+
+\bloque{MODELO Y MÉTODOS}{Modelo y métodos numéricos}
 
 \begin{frame}{Balance de energía y secuencia de cálculo}
   \[
@@ -135,7 +164,7 @@
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \begin{block}{Modelo de un nodo}
-        \(T\) representa la temperatura de la CPU. \(R\) es la resistencia térmica y \(C\), la capacidad térmica efectiva.
+        \(T\) representa la temperatura de la CPU. \(R\) es la resistencia térmica efectiva (\(\mathrm{K/W}\)) y \(C\), la capacidad térmica (\(\mathrm{J/K}\)).\fuente{1}\fuente{4}
       \end{block}
     \column{.48\textwidth}
       \begin{exampleblock}{Métodos en GNU Octave}
@@ -146,17 +175,36 @@
   \note{Leer la ecuación como calor generado menos calor disipado. R controla el salto térmico en equilibrio y RC caracteriza la rapidez de respuesta.}
 \end{frame}
 
-\bloque{MÉTODOS NUMÉRICOS}{Métodos numéricos}
+\begin{frame}{Parámetros del modelo y criterios de selección}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Caso analítico de referencia}
+        \(R=0{,}34\,\mathrm{K/W}\) y \(C=340\,\mathrm{J/K}\) se tomaron del modelo publicado por Lin \textit{et al.}\ \fuente{4}
+        Se usaron \(P=100\,\mathrm{W}\), \(T_a=25\,^\circ\mathrm{C}\) y \(T_0=42\,^\circ\mathrm{C}\).
+      \end{block}
+      \begin{exampleblock}{Umbral de verificación}
+        Se eligió \(51\,^\circ\mathrm{C}\) porque está entre la temperatura inicial y el equilibrio de \(59\,^\circ\mathrm{C}\).
+      \end{exampleblock}
+    \column{.48\textwidth}
+      \begin{block}{Ajuste en el tramo de RISE}
+        Se estimó \(R=0{,}5162\,\mathrm{K/W}\) con las primeras cinco lecturas, mediante la aproximación de equilibrio \(T-T_a\approx RP\).
+      \end{block}
+      \begin{exampleblock}{Evaluación del descenso}
+        Como el muestreo de \(300\,\mathrm{s}\) es más espaciado que la constante de tiempo de referencia, se conservó \(C=340\,\mathrm{J/K}\).\fuente{4} Se reservaron catorce lecturas y se fijó un umbral de prueba de \(79\,^\circ\mathrm{C}\).
+      \end{exampleblock}
+  \end{columns}
+  \note{Explicar que los valores de R y C de Lin pertenecen al modelo de referencia. Para RISE se ajustó solo R. El muestreo de cinco minutos no permite estimar con precisión la dinámica transitoria con este diseño.}
+\end{frame}
 
-\begin{frame}{Spline cúbico natural para reconstruir entradas}
+\begin{frame}{Reconstrucción de entradas mediante spline cúbico natural}
   \begin{columns}[c,onlytextwidth]
     \column{.51\textwidth}
       \centering\includegraphics[width=\linewidth]{fig_interpolacion.pdf}
     \column{.45\textwidth}
-      \begin{block}{Qué se calcula}
-        Un polinomio cúbico por tramo para la potencia y otro para el aire. Los tramos se unen suavemente y la segunda derivada vale cero en los extremos.
+      \begin{block}{Interpolación de potencia y aire}
+        Se construye un polinomio cúbico por intervalo para \(P(t)\) y otro para \(T_a(t)\). El spline conserva las lecturas de ajuste, es continuo hasta la segunda derivada y tiene curvatura nula en los extremos.\fuente{5}
       \end{block}
-      \begin{exampleblock}{Prueba con RISE}
+      \begin{exampleblock}{Evaluación con muestras reservadas}
         Se retiraron cinco muestras del tramo corto. En potencia, el RMSE fue de \(4{,}40\,\mathrm{W}\) con spline y \(3{,}38\,\mathrm{W}\) con interpolación lineal.
       \end{exampleblock}
   \end{columns}
@@ -164,36 +212,39 @@
   \note{Apuntar al descenso de carga. El spline permite evaluar entradas suaves dentro de cada paso, aunque el error frente a las muestras retiradas fue mayor en este caso.}
 \end{frame}
 
-\begin{frame}{RK4 calcula la temperatura paso a paso}
+\begin{frame}{Integración temporal mediante Runge-Kutta de cuarto orden}
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \begin{block}{Cuatro pendientes por paso}
-        \begin{itemize}
-          \item \(k_1\) al inicio del paso.
-          \item \(k_2\) y \(k_3\) a mitad, con estados estimados distintos.
-          \item \(k_4\) al final, con el estado estimado por \(k_3\).
-        \end{itemize}
+        \[
+        \begin{aligned}
+          k_1 &= f(t_j,T_j),\\
+          k_2 &= f(t_j+\tfrac h2,T_j+\tfrac h2 k_1),\\
+          k_3 &= f(t_j+\tfrac h2,T_j+\tfrac h2 k_2),\\
+          k_4 &= f(t_j+h,T_j+h k_3).
+        \end{aligned}
+        \]
       \end{block}
     \column{.48\textwidth}
       \begin{exampleblock}{Temperatura en el siguiente instante}
         \[
         T_{j+1}=T_j+\frac{h}{6}(k_1+2k_2+2k_3+k_4)
         \]
-        Cada pendiente usa la potencia y el aire que el spline calcula para ese instante.
+        Cada pendiente evalúa el balance térmico con \(P\) y \(T_a\) interpoladas en ese instante.\fuente{6}
       \end{exampleblock}
   \end{columns}
   \mensaje{Se repite el paso desde la temperatura inicial hasta el final de la serie.}
   \note{Si el docente pide el código, abrir paso_rk4.m. Las pendientes aproximan la derivada en grados Celsius por segundo y h convierte el aporte en un cambio de temperatura.}
 \end{frame}
 
-\begin{frame}{Bisección para localizar el cruce}
+\begin{frame}{Localización del primer cruce por bisección}
   \begin{columns}[T,onlytextwidth]
     \column{.47\textwidth}
       \begin{block}{Punto de partida}
         Se busca dónde \(g(t)=T(t)-T_{\mathrm{umbral}}\) cambia de signo. En el caso analítico, el primer intervalo es \([80,100]\,\mathrm{s}\).
       \end{block}
       \begin{exampleblock}{Criterio de parada}
-        Se conserva la mitad con cambio de signo hasta lograr un ancho de \(0{,}1\,\mathrm{s}\) o menor.
+        Se conserva la mitad con cambio de signo. Para este ensayo se detiene al obtener un ancho de \(0{,}1\,\mathrm{s}\) o menor.\fuente{7}
       \end{exampleblock}
     \column{.49\textwidth}
       \centering
@@ -215,40 +266,6 @@
   \note{La última aproximación es el punto medio del intervalo final. Distinguir el ancho del intervalo de la diferencia frente al cruce analítico. Si un nodo coincide con el umbral, se devuelve su tiempo.}
 \end{frame}
 
-\bloque{VERIFICACIÓN Y RESULTADOS}{Verificación y resultados}
-
-\begin{frame}{Convergencia de RK4 y efecto del aire de entrada}
-  \centering
-  \includegraphics[width=.95\linewidth,height=.52\textheight,keepaspectratio]{fig_convergencia_sensibilidad.pdf}\par
-  \begin{columns}[T,onlytextwidth]
-    \column{.48\textwidth}
-      \begin{block}{(a) Cambio del paso}
-        Con \(h=20,10,5\,\mathrm{s}\), el orden observado fue \(4{,}10\) y \(4{,}05\), cercano al orden cuatro de RK4.
-      \end{block}
-    \column{.48\textwidth}
-      \begin{exampleblock}{(b) Cambio del aire de entrada}
-        De \(18\) a \(27\,^\circ\mathrm{C}\), el margen hasta el umbral bajó de \(266{,}18\) a \(74{,}19\,\mathrm{s}\) en este escenario.
-      \end{exampleblock}
-  \end{columns}
-  \note{Explicar primero la figura izquierda. Se compara con una solución exacta de entradas constantes. En el panel derecho se mantienen fijos la carga y el umbral; solo cambia el aire de entrada.}
-\end{frame}
-
-\begin{frame}{Contraste con mediciones de RISE}
-  \begin{columns}[c,onlytextwidth]
-    \column{.55\textwidth}
-      \centering\includegraphics[width=\linewidth]{fig_rise_contraste.pdf}
-    \column{.41\textwidth}
-      \begin{block}{Calibración y evaluación}
-        Se ajustó \(R\) con cinco lecturas y se evaluó la temperatura con las catorce siguientes. El RMSE fue \(2{,}06\,^\circ\mathrm{C}\).
-      \end{block}
-      \begin{exampleblock}{Cruce de \(79\,^\circ\mathrm{C}\)}
-        La bisección estimó \(2205{,}90\,\mathrm{s}\). Las mediciones enmarcan el cruce entre \(1800\) y \(2100\,\mathrm{s}\).
-      \end{exampleblock}
-  \end{columns}
-  \mensaje{La curva reproduce el descenso. El cruce estimado queda después del intervalo observado.}
-  \note{Señalar las dos franjas sombreadas: ajuste y cruce observado. El muestreo de 300 segundos no permite obtener el instante medido exacto. C se mantuvo en 340 J/K.}
-\end{frame}
-
 \bloque{DEMOSTRACIÓN}{Demostración}
 
 \begin{frame}{Demostración del caso RISE en la plataforma}
@@ -258,23 +275,88 @@
       \includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio,trim=0 475bp 0 0,clip]{fig_interfaz.png}
       \par\smallskip{\color{muted}\scriptsize Vista parcial de la ejecución de RISE.}
     \column{.41\textwidth}
-      \begin{block}{Ejecutar el caso}
+      \begin{block}{Configuración del ensayo}
         \begin{enumerate}
           \item Seleccionar \textbf{RISE · Refrigeración por aire}.
           \item Verificar \(h=10\,\mathrm{s}\) y umbral de \(79\,^\circ\mathrm{C}\).
           \item Pulsar \textbf{Simular}.
         \end{enumerate}
       \end{block}
-      \begin{exampleblock}{Qué mostrar}
-        Señalar la curva y el cruce de \(2205{,}90\,\mathrm{s}\). Abrir la traza de bisección y mostrar sus siete iteraciones.
+      \begin{exampleblock}{Salidas que se inspeccionan}
+        Trayectoria térmica, coeficientes del spline, pendientes de RK4 y siete iteraciones de bisección.
       \end{exampleblock}
   \end{columns}
   \note{Durante la sustentación ejecutar en vivo. Si piden un archivo, cargar rise_demo.csv y consultar la lámina de respaldo con los parámetros.}
 \end{frame}
 
+\bloque{VERIFICACIÓN Y RESULTADOS}{Verificación y resultados}
+
+\begin{frame}{Verificación frente a la solución analítica}
+  \begin{columns}[T,onlytextwidth]
+    \column{.49\textwidth}
+      \begin{block}{Temperatura con entradas constantes}
+        El balance tiene solución exacta
+        \[
+          \begin{gathered}
+          T(t)=T_\infty+(T_0-T_\infty)e^{-t/(RC)},\\
+          T_\infty=T_a+RP .
+          \end{gathered}
+        \]
+        Los errores de RK4 se midieron en los mismos 31 instantes para los tres pasos.
+      \end{block}
+    \column{.47\textwidth}
+      \begin{exampleblock}{Errores máximos de temperatura}
+        \centering
+        \begin{tabular}{@{}rcc@{}}
+          \toprule
+          \(h\) (s) & Error (\({}^\circ\mathrm{C}\)) & Orden \\
+          \midrule
+          20 & \(5{,}39\times10^{-5}\) & \\
+          10 & \(3{,}13\times10^{-6}\) & \(4{,}10\) \\
+          5  & \(1{,}89\times10^{-7}\) & \(4{,}05\) \\
+          \bottomrule
+        \end{tabular}
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{La bisección estimó \(87{,}1484\,\mathrm{s}\), con un error de \(0{,}0124\,\mathrm{s}\) frente al cruce exacto.}
+  \note{Comparar cada fila con la anterior. El orden próximo a cuatro concuerda con la teoría de RK4. El cruce exacto es 87,1360 segundos; el error del cruce incluye el efecto de la integración y del refinamiento.}
+\end{frame}
+
+\begin{frame}{Convergencia y sensibilidad al aire de entrada}
+  \centering
+  \includegraphics[width=.95\linewidth,height=.49\textheight,keepaspectratio]{fig_convergencia_sensibilidad.pdf}\par
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{(a) Cambio del paso}
+        Con \(h=20,10,5\,\mathrm{s}\), el orden observado fue \(4{,}10\) y \(4{,}05\), cercano al orden cuatro de RK4.\fuente{6}
+      \end{block}
+    \column{.48\textwidth}
+      \begin{exampleblock}{(b) Cambio del aire de entrada}
+        ASHRAE recomienda \(18\) a \(27\,^\circ\mathrm{C}\) para el aire de entrada en clases A1 a A4.\fuente{8} En ese rango, el margen bajó de \(266{,}18\) a \(74{,}19\,\mathrm{s}\).
+      \end{exampleblock}
+  \end{columns}
+  \note{Explicar primero la figura izquierda. Se compara con una solución exacta de entradas constantes. En el panel derecho se mantienen fijos la carga y el umbral; solo cambia el aire de entrada.}
+\end{frame}
+
+\begin{frame}{Evaluación frente a las mediciones de RISE}
+  \begin{columns}[c,onlytextwidth]
+    \column{.55\textwidth}
+      \centering\includegraphics[width=\linewidth]{fig_rise_contraste.pdf}
+    \column{.41\textwidth}
+      \begin{block}{Error fuera del tramo de ajuste}
+        En las catorce lecturas reservadas del ensayo RISE\fuente{2}, el RMSE de temperatura fue de \(2{,}06\,^\circ\mathrm{C}\) y el error absoluto medio, de \(1{,}39\,^\circ\mathrm{C}\).
+      \end{block}
+      \begin{exampleblock}{Cruce de \(79\,^\circ\mathrm{C}\)}
+        La bisección estimó \(2205{,}90\,\mathrm{s}\). Las mediciones enmarcan el cruce entre \(1800\) y \(2100\,\mathrm{s}\).
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{La curva reproduce el descenso. El cruce estimado queda después del intervalo observado.}
+  \note{Señalar las dos franjas sombreadas: ajuste y cruce observado. El muestreo de 300 segundos no permite obtener el instante medido exacto. C se mantuvo en 340 J/K.}
+\end{frame}
+
 \bloque{CONCLUSIONES}{Conclusiones}
 
-\begin{frame}{Qué se comprobó y qué limita la estimación}
+\begin{frame}{Conclusiones y alcance de los resultados}
   \begin{columns}[T,onlytextwidth]
     \column{.48\textwidth}
       \begin{block}{Verificación numérica}
@@ -320,12 +402,12 @@
   \note{Los tiempos del CSV están en segundos y deben estar en orden creciente. El primer dato de CPU de este caso proporciona la condición inicial.}
 \end{frame}
 
-\begin{frame}{Dónde abrir el código durante las preguntas}
+\begin{frame}{Trazabilidad de la implementación en GNU Octave}
   \centering
   \small
   \begin{tabular}{@{}p{.48\linewidth}p{.43\linewidth}@{}}
     \toprule
-    Si se solicita ver & Archivo de Octave \\
+    Procedimiento & Archivo \\
     \midrule
     Construcción de los polinomios & \codigo{spline_natural.m} \\
     Evaluación entre muestras & \codigo{evaluar_spline.m} \\
@@ -340,15 +422,41 @@
   \end{block}
 \end{frame}
 
-\begin{frame}{Fuentes del modelo, los métodos y los datos}
+
+\begin{frame}{Contrastes complementarios con series medidas}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Registro completo de RISE}
+        Las 249 lecturas del caso 1\fuente{2} dieron un RMSE de \(3{,}00\,^\circ\mathrm{C}\) con la resistencia del tramo corto y de \(2{,}78\,^\circ\mathrm{C}\) con una resistencia ajustada al registro completo.
+      \end{block}
+      Ambos cálculos incluyen observaciones empleadas en el ajuste.
+    \column{.48\textwidth}
+      \begin{exampleblock}{Ensayo complementario de BMCData}
+        En un tramo de 55 lecturas, el RMSE fue de \(0{,}86\,^\circ\mathrm{C}\). La potencia de las fuentes del servidor se tomó como aproximación de la potencia de CPU.\fuente{9}
+      \end{exampleblock}
+      El alcance de la medición de potencia limita la comparación con RISE.
+  \end{columns}
+  \note{Usar esta lámina si preguntan por el registro completo o por el segundo conjunto de datos. La evaluación reservada del tramo corto de RISE sigue siendo el resultado principal.}
+\end{frame}
+
+\begin{frame}{Referencias del modelo térmico y de los datos}
   \small
-  \begin{itemize}
-    \item J. Lin \textit{et al.}, modelo térmico y parámetros de referencia, \textit{Future Generation Computer Systems}, vol. 161, 2024.
-    \item RISE Research Institutes of Sweden, datos de refrigeración de servidores, \href{https://doi.org/10.5281/zenodo.23237930}{Zenodo, DOI 10.5281/zenodo.23237930}, 2026.
-    \item ASHRAE, \textit{Thermal Guidelines for Data Processing Environments}, 5.ª ed., 2021.
-    \item C. de Boor, \textit{A Practical Guide to Splines}; E. Hairer, S. P. Nørsett y G. Wanner, \textit{Solving Ordinary Differential Equations I}; R. L. Burden, J. D. Faires y A. M. Burden, \textit{Numerical Analysis}.
-  \end{itemize}
-  \mensaje{El artículo incluye las referencias completas y el procedimiento experimental.}
+  \referencia{1}{H. S. Erden, H. E. Khalifa y R. R. Schmidt, «Determination of the lumped-capacitance parameters of air-cooled servers through air temperature measurements», \textit{J. Electron. Packag.}, vol. 136, n.º 3, art. 031005, 2014. \href{https://doi.org/10.1115/1.4027092}{DOI 10.1115/1.4027092}.}
+  \referencia{2}{V. Ebrahimpour Ahmadi, H. A. Barestrand, J. Summers y C. Yilmaz, \textit{Dataset for: Performance evaluation of two-phase direct-to-chip liquid cooling combined with air cooling for data centers}. Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.23237930}{DOI 10.5281/zenodo.23237930}.}
+  \referencia{3}{V. Ebrahimpour Ahmadi, H. A. Barestrand, J. Summers y C. Yilmaz, «Performance evaluation of two-phase direct-to-chip liquid cooling combined with air cooling for data centers», \textit{Case Stud. Therm. Eng.}, vol. 78, art. 107650, 2026. \href{https://doi.org/10.1016/j.csite.2026.107650}{DOI 10.1016/j.csite.2026.107650}.}
+  \referencia{4}{J. Lin, W. Lin, W. Wu, W. Lin y K. Li, «Energy-aware virtual machine placement based on a holistic thermal model for cloud data centers», \textit{Future Gener. Comput. Syst.}, vol. 161, pp. 302--314, 2024. \href{https://doi.org/10.1016/j.future.2024.07.020}{DOI 10.1016/j.future.2024.07.020}.}
+\end{frame}
+
+\begin{frame}{Referencias de métodos numéricos y condiciones de operación}
+  \small
+  \referencia{5}{C. de Boor, \textit{A Practical Guide to Splines}, ed. rev. Springer, 2001.}
+  \referencia{6}{E. Hairer, S. P. Nørsett y G. Wanner, \textit{Solving Ordinary Differential Equations I: Nonstiff Problems}, 2.ª ed. Springer, 1993. \href{https://doi.org/10.1007/978-3-540-78862-1}{DOI 10.1007/978-3-540-78862-1}.}
+  \referencia{7}{R. L. Burden, J. D. Faires y A. M. Burden, \textit{Numerical Analysis}, 10.ª ed. Cengage Learning, 2016, sec. 2.1.}
+  \referencia{8}{ASHRAE Technical Committee 9.9, \textit{Thermal Guidelines for Data Processing Environments}, 5.ª ed. ASHRAE, 2021. \href{https://handbook.ashrae.org/Handbooks/A23/SI/A23_Ch20/a23_ch20_si.aspx}{Tabla de condiciones recomendadas para refrigeración por aire}.}
+  \referencia{9}{D. Zhang \textit{et al.}, «Thermal Elasticity-Aware Host Resource Provision for Carbon Efficiency on Virtualized Servers», \textit{IEEE Trans. Comput.}, vol. 74, n.º 11, pp. 3682--3695, 2025. \href{https://doi.org/10.1109/TC.2025.3603698}{DOI 10.1109/TC.2025.3603698}.}
+  \begin{exampleblock}{Procedencia de las gráficas}
+    Elaboración propia a partir de los experimentos del artículo, ejecutados en GNU Octave. La gráfica del contraste térmico incorpora las mediciones publicadas en Zenodo.\fuente{2}
+  \end{exampleblock}
 \end{frame}
 
 \end{document}
