@@ -29,7 +29,7 @@ La [documentación de datos](backend/datos/README.md) describe las fuentes, las 
 ## Entregables
 
 1. [Perfil del proyecto](primer_entregable/1_perfil_de_proyecto.docx.pdf).
-2. Plataforma web en el repositorio, versión `v0.9-beta` e [informe de control de calidad](segundo_entregable/Reporte_QA.md).
+2. Plataforma web en el repositorio, versión `v0.9-beta`, e [informe de control de calidad en DOCX](segundo_entregable/Reporte_QA.docx). El [registro de la beta](segundo_entregable/Reporte_QA.md) se puede consultar directamente en GitHub.
 3. [Artículo en formato IEEE](articulo/articulo.pdf), con [fuente LaTeX](articulo/articulo.tex) y [bibliografía BibTeX](articulo/referencias.bib), y [diapositivas de sustentación](presentacion/presentacion.pdf).
 
 ## Organización del repositorio
