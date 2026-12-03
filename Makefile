@@ -13,6 +13,7 @@ pdf:
 	fi
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cd "$(COMPILACION)" && BIBINPUTS=..: BSTINPUTS=..: bibtex articulo
+	sed -i "s/\`\`/“/g; s/''/”/g; s/------/———/g; s/--/–/g" "$(COMPILACION)/articulo.bbl"
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cp "$(COMPILACION)/articulo.pdf" articulo/articulo.pdf
