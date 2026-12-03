@@ -22,7 +22,11 @@ PUERTO ?= 8000
 HOST ?= 127.0.0.1
 PYTHON_BACKEND := $(abspath backend/.venv/bin/python)
 
-.PHONY: instalar frontend api ejecutar verificar formato formato-check
+.PHONY: instalar frontend api ejecutar verificar formato formato-check experimentos
+
+experimentos:
+	octave-cli --quiet --no-history --path backend/octave articulo/experimentos.m
+	python3 articulo/generar_figuras.py
 
 instalar:
 	uv venv --python 3.13 --allow-existing backend/.venv
@@ -44,11 +48,11 @@ verificar: formato-check frontend
 	npm --prefix frontend run check
 
 formato:
-	ruff check --fix backend/app backend/pruebas backend/datos
-	ruff format backend/app backend/pruebas backend/datos
+	ruff check --fix backend/app backend/pruebas backend/datos articulo/generar_figuras.py articulo/graficos
+	ruff format backend/app backend/pruebas backend/datos articulo/generar_figuras.py articulo/graficos
 	npm --prefix frontend run format
 
 formato-check:
-	ruff check backend/app backend/pruebas backend/datos
-	ruff format --check backend/app backend/pruebas backend/datos
+	ruff check backend/app backend/pruebas backend/datos articulo/generar_figuras.py articulo/graficos
+	ruff format --check backend/app backend/pruebas backend/datos articulo/generar_figuras.py articulo/graficos
 	npm --prefix frontend run format:check
