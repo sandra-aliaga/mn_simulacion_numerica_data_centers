@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: revisar-espacios
+        name: Revisar espacios en los cambios de Git
+        entry: "git diff --cached --check -- . :(exclude)articulo/IEEE-conference-template-062824"
+        language: system
+        pass_filenames: false

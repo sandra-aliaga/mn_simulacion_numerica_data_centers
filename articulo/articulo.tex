@@ -1,0 +1,149 @@
+% Compilar con make pdf desde la raíz del proyecto.
+\ifdefined\XeTeXrevision
+  % IEEEtran selecciona Times al cargar la clase.
+  \DeclareFontFamily{TU}{ptm}{}
+  \DeclareFontShape{TU}{ptm}{m}{n}{<->"NimbusRoman-Regular:mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{m}{it}{<->"NimbusRoman-Italic:mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{m}{sc}{<->"FreeSerif:+smcp;mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{b}{n}{<->"NimbusRoman-Bold:mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{b}{it}{<->"NimbusRoman-BoldItalic:mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{n}{<->"NimbusRoman-Bold:mapping=tex-text"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{it}{<->"NimbusRoman-BoldItalic:mapping=tex-text"}{}
+\fi
+\documentclass[conference]{IEEEtran}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\urlstyle{same}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\begin{document}
+
+\title{Simulación numérica de la respuesta térmica de un servidor refrigerado por aire ante cambios de carga}
+
+\author{\IEEEauthorblockN{Sandra Gabriela Aliaga Chaiña}
+\IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas\\
+Universidad Nacional de San Agustín de Arequipa\\
+Arequipa, Perú}}
+
+\maketitle
+
+\begin{abstract}
+La temperatura de un procesador cambia con la potencia que disipa y con las condiciones del aire que lo refrigera. Este trabajo propone un simulador de la respuesta térmica de un servidor refrigerado por aire. El modelo representa el procesador mediante una resistencia y una capacidad térmicas efectivas. A partir de mediciones discretas de potencia y temperatura del aire, un spline cúbico proporciona los valores intermedios requeridos por el método de Runge--Kutta de cuarto orden. La trayectoria calculada permite estimar mediante bisección el instante en que la temperatura cruza un umbral configurable. La evaluación comprende una prueba de reconstrucción de muestras, una comparación con la solución analítica para entradas constantes y un contraste con mediciones públicas de un ensayo de refrigeración por aire. Se propone informar el error de interpolación, el efecto del tamaño de paso sobre la solución térmica y el error en el instante de cruce. El alcance se limita a una temperatura de procesador y a las condiciones del ensayo seleccionado.
+\end{abstract}
+
+\begin{IEEEkeywords}
+bisección, capacidad térmica concentrada, centro de datos, Runge--Kutta, spline cúbico.
+\end{IEEEkeywords}
+
+\section{Introducción}
+
+El aumento de carga de un servidor incrementa la potencia que debe disipar su procesador. La temperatura responde con un retardo asociado a la energía almacenada en el conjunto térmico. Este retardo importa al estimar cuánto tarda el procesador en alcanzar una temperatura de interés. Cuando la potencia y la temperatura del aire se registran a intervalos discretos, la estimación requiere reconstruir las entradas entre muestras, calcular la respuesta térmica y localizar el cruce del umbral.
+
+Lin \textit{et al.} relacionaron la temperatura del procesador con su potencia y con el aire de entrada mediante un modelo de resistencia y capacidad térmicas \cite{lin}. Erden \textit{et al.} propusieron estimar parámetros térmicos efectivos de servidores refrigerados por aire a partir de mediciones externas \cite{erden}. Wang \textit{et al.} formularon ecuaciones diferenciales para un centro de datos y evaluaron su modelo con mediciones de un clúster físico \cite{wang}. Estos antecedentes sustentan la formulación del balance térmico y la estimación de parámetros bajo las condiciones del equipo estudiado.
+
+El objetivo es integrar tres métodos numéricos para reproducir la evolución térmica de una CPU a partir de entradas medidas y estimar el primer cruce detectable de un umbral. El análisis abarca una CPU de un servidor refrigerado por aire y se circunscribe a condiciones en las que una resistencia térmica efectiva constante sea una aproximación razonable.
+
+\section{Marco teórico y formulación matemática}
+
+\subsection{Balance de energía del procesador}
+
+Sea $T(t)$ la temperatura de la CPU, $T_a(t)$ la temperatura del aire que ingresa al servidor y $P(t)$ la potencia eléctrica de la CPU, usada como aproximación de la potencia térmica generada. El balance de un nodo térmico con parámetros constantes se expresa como
+\begin{equation}
+ C\frac{\mathrm{d}T}{\mathrm{d}t}
+   = P(t)-\frac{T(t)-T_a(t)}{R},\quad T(0)=T_0,
+ \label{eq:balance}
+\end{equation}
+donde $C$ es la capacidad térmica efectiva en $\mathrm{J/K}$, $R$ es la resistencia térmica efectiva en $\mathrm{K/W}$ y $T_0$ es la temperatura inicial. El tiempo se expresa en segundos y la potencia en vatios. Las diferencias de temperatura tienen el mismo valor numérico en kelvin y grados Celsius.
+
+Para $P$ y $T_a$ constantes, la solución analítica es
+\begin{equation}
+ T(t)=T_\infty+(T_0-T_\infty)\exp[-t/(RC)],
+ \label{eq:exacta}
+\end{equation}
+donde $T_\infty=T_a+RP$. La resistencia determina el aumento de temperatura en equilibrio por unidad de potencia y la constante de tiempo $\tau=RC$ caracteriza la rapidez de la respuesta. La ecuación~\eqref{eq:exacta} servirá como referencia para verificar la integración y la detección del cruce \cite{lin}.
+
+\subsection{Interpolación mediante spline cúbico natural}
+
+El spline cúbico natural representa los valores entre mediciones mediante polinomios de grado a lo sumo tres. Interpola las muestras y mantiene continuas sus dos primeras derivadas en los nodos interiores \cite{deboor}. Se elige para proporcionar entradas al integrador en tiempos intermedios. Las condiciones naturales permiten calcular los coeficientes fijando la segunda derivada en cero en ambos extremos, ya que las pendientes de los extremos son desconocidas.
+
+Para una serie $(t_i,y_i)$, con $y_i$ igual a la potencia o la temperatura del aire, se define $\Delta_i=t_{i+1}-t_i$ y $M_i=S''(t_i)$. Se imponen $M_0=M_n=0$. Para $1\le i<n$, las curvaturas restantes satisfacen el sistema tridiagonal
+\begin{align}
+ &\Delta_{i-1}M_{i-1}+2(\Delta_{i-1}+\Delta_i)M_i
+     +\Delta_iM_{i+1} \notag\\
+ &\quad=6\left(
+ \frac{y_{i+1}-y_i}{\Delta_i}-
+ \frac{y_i-y_{i-1}}{\Delta_{i-1}}
+ \right).
+ \label{eq:spline}
+\end{align}
+En cada intervalo se obtiene un polinomio cúbico integrando dos veces la interpolación lineal de $M_i$ y $M_{i+1}$ e imponiendo los valores $y_i$ y $y_{i+1}$ en sus extremos.
+
+La suavidad del spline puede producir sobreoscilaciones cerca de cambios bruscos de carga. Se comparará con la interpolación lineal en muestras retiradas y se inspeccionarán los intervalos de transición para detectar extremos artificiales, incluida potencia negativa. La reconstrucción se limitará al dominio de las muestras.
+
+\subsection{Integración de Runge--Kutta de cuarto orden}
+
+La ecuación~\eqref{eq:balance} se escribe como $T'=f(t,T)$, evaluando las entradas con los interpolantes. El método clásico de Runge--Kutta de cuarto orden (RK4) calcula cuatro pendientes por paso \cite{hairer}
+\begin{align}
+ k_1 &= f(t_j,T_j),\notag\\
+ k_2 &= f(t_j+h/2,T_j+hk_1/2),\notag\\
+ k_3 &= f(t_j+h/2,T_j+hk_2/2),\notag\\
+ k_4 &= f(t_j+h,T_j+hk_3),\notag\\
+ T_{j+1} &= T_j+\frac{h}{6}(k_1+2k_2+2k_3+k_4).
+ \label{eq:rk4}
+\end{align}
+Las evaluaciones a mitad de paso utilizan la potencia y la temperatura del aire interpoladas. Se elige RK4 por su error global de orden cuatro para soluciones suficientemente suaves y porque las cuatro pendientes se obtienen evaluando el balance. Reducir $h$ con las entradas fijas permite estudiar el error de integración de forma independiente de la frecuencia de muestreo.
+
+\subsection{Detección del cruce mediante bisección}
+
+Se plantea la raíz de $g(t)=T(t)-T_{\mathrm{umbral}}$. En la malla de RK4 se buscará el primer par consecutivo que encierre un cruce por cambio de signo. Si un nodo coincide con el umbral se informará su instante. Para evaluar $g$ en un punto interior se aplicará un paso fraccionario de RK4 desde el extremo izquierdo del paso original. La extensión así obtenida coincide con los valores calculados en ambos extremos.
+
+La bisección conserva el encierro de una raíz de la trayectoria numérica y reduce el ancho del intervalo a la mitad en cada iteración \cite{burden}. Para la prueba analítica se detendrá cuando el intervalo mida a lo sumo $0.1\,\mathrm{s}$ y se tomará su punto medio. El error del tiempo estimado depende también de la integración y de las entradas interpoladas. Si la malla carece de un cruce detectable se informará ese estado para el intervalo simulado.
+
+\section{Metodología propuesta}
+
+\subsection{Datos y preparación}
+
+Se propone utilizar el conjunto de datos de RISE, publicado como suplemento del estudio de Ebrahimpour Ahmadi \textit{et al.} \cite{ahmadi,rise}. Los ensayos con refrigeración solo por aire incluyen cambios escalonados de carga y registros de potencia y temperatura de CPU, así como de temperatura del aire, con una resolución de cinco minutos. Se seleccionará un caso y se conservarán las series de potencia y temperatura correspondientes a la misma CPU, junto con la medición del aire de entrada. La selección se basará en el diccionario de datos y la ubicación de los sensores.
+
+Se comprobarán unidades, orden temporal, duplicados y registros faltantes. El tiempo se expresará en segundos desde el comienzo de cada tramo. Se reservarán tramos cronológicos para evaluación y se utilizarán los restantes para el ajuste. La primera lectura de temperatura de cada tramo se usará como condición inicial y quedará fuera del cálculo del error del modelo.
+
+\subsection{Parámetros y caso de referencia}
+
+Se adoptarán como referencia $R=0.34\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$, valores usados por Lin \textit{et al.} en su caso de simulación \cite{lin}. Para la verificación se proponen entradas constantes de $P=100\,\mathrm{W}$ y $T_a=25\,{}^\circ\mathrm{C}$, una condición inicial de $42\,{}^\circ\mathrm{C}$ y un umbral de prueba de $51\,{}^\circ\mathrm{C}$. Estas condiciones sitúan el umbral entre la temperatura inicial y la de equilibrio. La referencia temporal será la raíz analítica de \eqref{eq:exacta},
+\begin{equation}
+ t_*=-RC\ln\!\left(
+   \frac{T_{\mathrm{umbral}}-T_\infty}{T_0-T_\infty}
+ \right).
+ \label{eq:cruce-exacto}
+\end{equation}
+
+Para el ensayo de RISE se estimará la resistencia con los intervalos aproximadamente estacionarios, mediante la relación $T-T_a\approx RP$. La capacidad térmica se ajustará con las transiciones que permitan observar el retardo. El par publicado implica $\tau=115.6\,\mathrm{s}$, inferior al intervalo de muestreo de $300\,\mathrm{s}$. Si las muestras apenas distinguen la transición, se utilizará la capacidad de referencia como supuesto del modelo y la evaluación experimental se limitará a la concordancia en los instantes de medición.
+
+\subsection{Protocolo de evaluación}
+
+\begin{enumerate}
+ \item \textit{Interpolación.} Retirar muestras interiores de las entradas y comparar los valores reconstruidos con las mediciones retiradas. Informar la raíz del error cuadrático medio (RMSE) en las unidades de cada variable y señalar si hay sobreoscilaciones cerca de los cambios de carga.
+ \item \textit{Integración.} Ejecutar el caso de entradas constantes con pasos de $20$, $10$ y $5\,\mathrm{s}$ en un horizonte de $600\,\mathrm{s}$. Medir el error absoluto máximo frente a \eqref{eq:exacta} en los mismos instantes de la malla gruesa.
+ \item \textit{Localización de raíces.} Comparar el tiempo obtenido por bisección con \eqref{eq:cruce-exacto}. Registrar el ancho final del intervalo, el número de iteraciones y el error temporal para cada paso. Incluir una prueba con un umbral fuera de la trayectoria.
+ \item \textit{Contraste experimental.} Superponer la temperatura simulada y la medida en el tramo reservado e informar el RMSE en grados Celsius. Si dos mediciones sucesivas encierran un cruce, informar el intervalo observado y compararlo con el instante simulado.
+\end{enumerate}
+
+% Completar Experimentos y resultados tras ejecutar el protocolo.
+% Redactar Conclusiones y actualizar el resumen con los resultados verificados.
+
+% Ajustar el corte de columnas al incorporar los resultados.
+\IEEEtriggeratref{6}
+\bibliographystyle{IEEE-conference-template-062824/IEEEtran}
+\bibliography{referencias}
+
+\section*{Declaración de uso de inteligencia artificial}
+Se utilizó OpenAI Codex como apoyo para localizar y contrastar fuentes, delimitar el estudio, redactar el borrador de la formulación y la metodología y preparar la fuente en LaTeX.
+
+\end{document}
