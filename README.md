@@ -14,4 +14,4 @@ La compilación usa XeLaTeX, BibTeX y las fuentes Nimbus Roman y FreeSerif. El P
 
 ## Próxima etapa
 
-Preparar el caso analítico del artículo y verificar los tres métodos antes de integrar las mediciones del ensayo de RISE. El protocolo de evaluación del artículo define las comprobaciones que se usarán para redactar los resultados.
+Implementar los tres métodos en GNU Octave 11.3.0 y verificarlos con el caso de referencia del artículo antes de integrar las mediciones del ensayo de RISE. El protocolo de evaluación del artículo define las comprobaciones que se usarán para redactar los resultados.

@@ -35,7 +35,7 @@ Arequipa, Perú}}
 \maketitle
 
 \begin{abstract}
-La temperatura de un procesador cambia con la potencia que disipa y con las condiciones del aire que lo refrigera. Este trabajo propone un simulador de la respuesta térmica de un servidor refrigerado por aire. El modelo representa el procesador mediante una resistencia y una capacidad térmicas efectivas. A partir de mediciones discretas de potencia y temperatura del aire, un spline cúbico proporciona los valores intermedios requeridos por el método de Runge--Kutta de cuarto orden. La trayectoria calculada permite estimar mediante bisección el instante en que la temperatura cruza un umbral configurable. La evaluación comprende una prueba de reconstrucción de muestras, una comparación con la solución analítica para entradas constantes y un contraste con mediciones públicas de un ensayo de refrigeración por aire. Se propone informar el error de interpolación, el efecto del tamaño de paso sobre la solución térmica y el error en el instante de cruce. El alcance se limita a una temperatura de procesador y a las condiciones del ensayo seleccionado.
+Las mediciones de potencia y temperatura en un servidor se registran a intervalos discretos, lo que dificulta estimar cómo evoluciona la temperatura del procesador entre lecturas y cuándo alcanza un umbral. Este estudio aborda el problema para un servidor refrigerado por aire mediante un balance de energía de primer orden. La metodología en GNU Octave comprende un spline cúbico natural para reconstruir las entradas, el método de Runge--Kutta de cuarto orden para calcular la evolución térmica y la bisección para localizar el cruce del umbral. En el caso de referencia, con potencia y temperatura del aire constantes, la solución analítica da una temperatura de equilibrio de 59 grados Celsius y un tiempo de cruce de 87,14 segundos para un umbral de 51 grados Celsius. Estos valores sirven para comprobar la integración y la localización del cruce. La evaluación prevista incluye el error al reconstruir muestras retiradas y la comparación de la trayectoria con mediciones públicas de un ensayo de refrigeración por aire.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -44,13 +44,18 @@ bisección, capacidad térmica concentrada, centro de datos, Runge--Kutta, splin
 
 \section{Introducción}
 
-El aumento de carga de un servidor incrementa la potencia que debe disipar su procesador. La temperatura responde con un retardo asociado a la energía almacenada en el conjunto térmico. Este retardo importa al estimar cuánto tarda el procesador en alcanzar una temperatura de interés. Cuando la potencia y la temperatura del aire se registran a intervalos discretos, la estimación requiere reconstruir las entradas entre muestras, calcular la respuesta térmica y localizar el cruce del umbral.
+Esta investigación estudia cómo cambia la temperatura de un procesador cuando varía la carga de un servidor refrigerado por aire. Al aumentar la carga también puede aumentar la potencia que debe disipar el procesador. La temperatura responde con un retardo asociado a la energía almacenada en el conjunto térmico. Este retardo importa al estimar cuánto tarda el procesador en alcanzar una temperatura de interés. Cuando la potencia y la temperatura del aire se registran a intervalos discretos, la estimación requiere reconstruir las entradas entre muestras, calcular la respuesta térmica y localizar el cruce del umbral.
 
 Lin \textit{et al.} relacionaron la temperatura del procesador con su potencia y con el aire de entrada mediante un modelo de resistencia y capacidad térmicas \cite{lin}. Erden \textit{et al.} propusieron estimar parámetros térmicos efectivos de servidores refrigerados por aire a partir de mediciones externas \cite{erden}. Wang \textit{et al.} formularon ecuaciones diferenciales para un centro de datos y evaluaron su modelo con mediciones de un clúster físico \cite{wang}. Estos antecedentes sustentan la formulación del balance térmico y la estimación de parámetros bajo las condiciones del equipo estudiado.
 
 El objetivo es integrar tres métodos numéricos para reproducir la evolución térmica de una CPU a partir de entradas medidas y estimar el primer cruce detectable de un umbral. El análisis abarca una CPU de un servidor refrigerado por aire y se circunscribe a condiciones en las que una resistencia térmica efectiva constante sea una aproximación razonable.
 
-\section{Marco teórico y formulación matemática}
+El artículo presenta el modelo en la Sección~\ref{sec:modelo}, describe el procedimiento numérico y su implementación en la Sección~\ref{sec:metodologia}, y establece los casos de prueba y el protocolo de evaluación en la Sección~\ref{sec:evaluacion}.
+
+\section{Respuesta térmica del servidor}
+\label{sec:modelo}
+
+La potencia que disipa el procesador y el calor que transfiere al aire determinan su temperatura. Esta sección representa ambos efectos en un balance de energía y obtiene una solución de referencia para condiciones de operación constantes.
 
 \subsection{Balance de energía del procesador}
 
@@ -68,6 +73,15 @@ Para $P$ y $T_a$ constantes, la solución analítica es
  \label{eq:exacta}
 \end{equation}
 donde $T_\infty=T_a+RP$. La resistencia determina el aumento de temperatura en equilibrio por unidad de potencia y la constante de tiempo $\tau=RC$ caracteriza la rapidez de la respuesta. La ecuación~\eqref{eq:exacta} servirá como referencia para verificar la integración y la detección del cruce \cite{lin}.
+
+\section{Metodología}
+\label{sec:metodologia}
+
+La simulación se desarrollará en GNU Octave~11.3.0 \cite{octave}. El procedimiento parte de las series de potencia y temperatura del aire, las interpola para evaluar el balance entre muestras y calcula la trayectoria térmica. Con esta trayectoria se estima el instante de cruce de un umbral configurado para cada prueba.
+
+\subsection{Implementación en GNU Octave}
+
+Se programará una función en archivos \textit{.m} para cada método. El spline resolverá el sistema tridiagonal de curvaturas y evaluará los polinomios resultantes. La integración aplicará de forma explícita las cuatro etapas de Runge--Kutta y la búsqueda del cruce registrará los intervalos sucesivos de bisección. Octave también se utilizará para preparar las series de entrada, calcular los errores y generar las gráficas de comparación.
 
 \subsection{Interpolación mediante spline cúbico natural}
 
@@ -106,7 +120,10 @@ Se plantea la raíz de $g(t)=T(t)-T_{\mathrm{umbral}}$. En la malla de RK4 se bu
 
 La bisección conserva el encierro de una raíz de la trayectoria numérica y reduce el ancho del intervalo a la mitad en cada iteración \cite{burden}. Para la prueba analítica se detendrá cuando el intervalo mida a lo sumo $0.1\,\mathrm{s}$ y se tomará su punto medio. El error del tiempo estimado depende también de la integración y de las entradas interpoladas. Si la malla carece de un cruce detectable se informará ese estado para el intervalo simulado.
 
-\section{Metodología propuesta}
+\section{Diseño de la evaluación}
+\label{sec:evaluacion}
+
+La evaluación combina un caso con solución analítica y un ensayo con datos medidos. El primero permite cuantificar los errores de integración y de localización del cruce. En el segundo se comprobará la reconstrucción de las entradas y la concordancia de la respuesta térmica con las mediciones reservadas.
 
 \subsection{Datos y preparación}
 
@@ -116,13 +133,14 @@ Se comprobarán unidades, orden temporal, duplicados y registros faltantes. El t
 
 \subsection{Parámetros y caso de referencia}
 
-Se adoptarán como referencia $R=0.34\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$, valores usados por Lin \textit{et al.} en su caso de simulación \cite{lin}. Para la verificación se proponen entradas constantes de $P=100\,\mathrm{W}$ y $T_a=25\,{}^\circ\mathrm{C}$, una condición inicial de $42\,{}^\circ\mathrm{C}$ y un umbral de prueba de $51\,{}^\circ\mathrm{C}$. Estas condiciones sitúan el umbral entre la temperatura inicial y la de equilibrio. La referencia temporal será la raíz analítica de \eqref{eq:exacta},
+Se adoptarán como referencia $R=0.34\,\mathrm{K/W}$ y $C=340\,\mathrm{J/K}$, valores usados por Lin \textit{et al.} en su caso de simulación \cite{lin}. Para la verificación se proponen entradas constantes de $P=100\,\mathrm{W}$ y $T_a=25\,{}^\circ\mathrm{C}$, una condición inicial de $42\,{}^\circ\mathrm{C}$ y un umbral de prueba de $51\,{}^\circ\mathrm{C}$. Estas condiciones sitúan el umbral entre la temperatura inicial y la de equilibrio. La referencia temporal se obtiene de la raíz analítica de \eqref{eq:exacta},
 \begin{equation}
  t_*=-RC\ln\!\left(
    \frac{T_{\mathrm{umbral}}-T_\infty}{T_0-T_\infty}
  \right).
  \label{eq:cruce-exacto}
 \end{equation}
+Al evaluar el caso de referencia en Octave se obtiene $T_\infty=59\,{}^\circ\mathrm{C}$ y $t_*=87.1360\,\mathrm{s}$. Al sustituir $t_*$ en \eqref{eq:exacta} se recupera el umbral de prueba. Esta referencia permite medir el error de las próximas ejecuciones de RK4 y bisección.
 
 Para el ensayo de RISE se estimará la resistencia con los intervalos aproximadamente estacionarios, mediante la relación $T-T_a\approx RP$. La capacidad térmica se ajustará con las transiciones que permitan observar el retardo. El par publicado implica $\tau=115.6\,\mathrm{s}$, inferior al intervalo de muestreo de $300\,\mathrm{s}$. Si las muestras apenas distinguen la transición, se utilizará la capacidad de referencia como supuesto del modelo y la evaluación experimental se limitará a la concordancia en los instantes de medición.
 
@@ -139,7 +157,7 @@ Para el ensayo de RISE se estimará la resistencia con los intervalos aproximada
 % Redactar Conclusiones y actualizar el resumen con los resultados verificados.
 
 % Ajustar el corte de columnas al incorporar los resultados.
-\IEEEtriggeratref{6}
+\IEEEtriggeratref{2}
 \bibliographystyle{IEEE-conference-template-062824/IEEEtran}
 \bibliography{referencias}
 
