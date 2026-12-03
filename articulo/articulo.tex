@@ -32,6 +32,18 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{url}
+\ifXeTeX
+  % Usa la fuente del documento para el espacio auxiliar de los enlaces en XeTeX.
+  \makeatletter
+  \let\fuenteOriginal\font
+  \def\fuenteDeEnlace#1=pzdr{\fuenteOriginal#1="NimbusRoman-Regular"}
+  \def\font{\@ifnextchar\XeTeXLink@font{\fuenteDeEnlace}{\fuenteOriginal}}
+  \makeatother
+\fi
+\usepackage[hidelinks]{hyperref}
+\ifXeTeX
+  \let\font\fuenteOriginal
+\fi
 \urlstyle{same}
 \renewcommand{\IEEEkeywordsname}{Palabras clave}
 \makeatletter
