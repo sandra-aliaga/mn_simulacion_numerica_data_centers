@@ -8,3 +8,21 @@ trim_trailing_whitespace = true
 
 [Makefile]
 indent_style = tab
+
+[*.{astro,ts,mjs,css,json}]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+insert_final_newline = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+
+[*.m]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+insert_final_newline = true
