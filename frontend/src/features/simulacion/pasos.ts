@@ -81,7 +81,14 @@ function pintarTablas(r: Resultado): void {
       biseccion.inicio_s !== null && biseccion.fin_s !== null
         ? `[${num.format(biseccion.inicio_s)}, ${num.format(biseccion.fin_s)}] s`
         : "nodo exacto";
-    resumenBis.textContent = `Cambio de signo en ${intervalo} para umbral ${num.format(r.parametros.umbral_c)} °C. Cruce estimado: ${num.format(r.cruce.tiempo_s)} s (${r.cruce.iteraciones} iteraciones, ancho final ${coef.format(r.cruce.ancho_s ?? 0)} s).`;
+    if (r.cruce.iteraciones === 0 && r.cruce.ancho_s === 0) {
+      resumenBis.textContent =
+        "El umbral se alcanza en un nodo, a los " +
+        num.format(r.cruce.tiempo_s) +
+        " s.";
+    } else {
+      resumenBis.textContent = `Cambio de signo en ${intervalo} para umbral ${num.format(r.parametros.umbral_c)} °C. Cruce estimado: ${num.format(r.cruce.tiempo_s)} s (${r.cruce.iteraciones} iteraciones, ancho final ${coef.format(r.cruce.ancho_s ?? 0)} s).`;
+    }
   } else {
     resumenBis.textContent = `No se detectó cambio de signo para el umbral de ${num.format(r.parametros.umbral_c)} °C dentro del intervalo simulado.`;
   }
@@ -96,7 +103,9 @@ function pintarTablas(r: Resultado): void {
       coef.format(it.ancho_s),
     ]),
     r.cruce.estado === "detectado"
-      ? "El cruce ocurrió exactamente en un nodo de la malla RK4 (0 iteraciones)."
+      ? r.cruce.ancho_s === 0
+        ? "El umbral coincide con un nodo de la malla RK4."
+        : "El intervalo inicial ya cumple la tolerancia."
       : "Sin cruce detectable en la trayectoria calculada.",
   );
 }
@@ -131,6 +140,12 @@ export function crearControlPasos(
   const btnFinal = document.querySelector<HTMLButtonElement>("#ver-final")!;
   const subtitulo = document.getElementById("subtitulo-paso")!;
   const etiquetaGrafico = document.getElementById("etapa-grafico")!;
+  const tituloGrafico = document.getElementById("titulo-grafico")!;
+  const textoCurva = document.getElementById("texto-curva")!;
+  const textoMedidas = document.getElementById("texto-medidas")!;
+  const leyendaMedida = document.getElementById("leyenda-medida")!;
+  const leyendaUmbral = document.getElementById("leyenda-umbral")!;
+  const lienzo = document.getElementById("grafico")!;
 
   let resultado: Resultado | null = null;
   let etapaActual: Etapa = 3;
@@ -175,6 +190,21 @@ export function crearControlPasos(
           ? "Paso 2/3 · RK4"
           : "Paso 3/3 · Bisección";
     if (resultado) {
+      const esPotencia = etapa === 1;
+      tituloGrafico.textContent = esPotencia
+        ? "Interpolación de potencia"
+        : "Temperatura en el tiempo";
+      textoCurva.textContent = esPotencia ? "Potencia interpolada" : "Simulada";
+      textoMedidas.textContent = esPotencia ? "Potencia de entrada" : "Medida";
+      leyendaMedida.hidden =
+        !esPotencia && resultado.mediciones.tiempo_s.length === 0;
+      leyendaUmbral.hidden = etapa !== 3;
+      lienzo.setAttribute(
+        "aria-label",
+        esPotencia
+          ? "Potencia interpolada en el tiempo"
+          : "Temperatura del procesador en el tiempo",
+      );
       pintarConsola(resultado, etapa);
       dibujar(resultado, { etapa, progreso });
     }
@@ -251,12 +281,14 @@ export function crearControlPasos(
     }
   });
 
-  btnFinal.addEventListener("click", () => {
+  function verResultadoFinal(): void {
     detenerAnimacion();
     seleccionarEtapa(3, 1);
-  });
+  }
+  btnFinal.addEventListener("click", verResultadoFinal);
 
   return {
+    verResultadoFinal,
     mostrar(datos: Resultado, animar: boolean): void {
       detenerAnimacion();
       resultado = datos;

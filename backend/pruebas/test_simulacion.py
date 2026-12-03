@@ -67,6 +67,16 @@ class Simulacion(IsolatedAsyncioTestCase):
         self.assertEqual(datos["muestras"], 55)
         self.assertIn("Servidor completo", datos["tipo_potencia"])
 
+    async def test_traza_de_umbral_en_nodo_inicial(self):
+        respuesta = await self.cliente.post("/api/simular", json={"parametros": {"umbral_c": 42}})
+        self.assertEqual(respuesta.status_code, 200, respuesta.text)
+        datos = respuesta.json()
+        self.assertEqual(datos["cruce"]["tiempo_s"], 0)
+        self.assertEqual(datos["cruce"]["iteraciones"], 0)
+        self.assertEqual(datos["detalle"]["biseccion"]["inicio_s"], 0)
+        self.assertEqual(datos["detalle"]["biseccion"]["fin_s"], 0)
+        self.assertIn("alcanzado en un nodo", "\n".join(datos["detalle"]["consola"]))
+
     async def test_valida_archivo_y_parametros(self):
         casos = (
             {"parametros": {"paso_s": 0}},

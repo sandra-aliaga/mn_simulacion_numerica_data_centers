@@ -30,32 +30,30 @@ export function crearGrafico(canvas: HTMLCanvasElement, lectura: HTMLElement) {
     lectura.hidden = true;
     if (!resultado) return;
 
-    const e = escalas(resultado, ancho, alto);
-    ejes(ctx, e, ancho, alto);
+    const esPotencia = visual.etapa === 1;
+    const unidad = esPotencia ? "W" : "°C";
+    const e = escalas(resultado, ancho, alto, esPotencia);
+    ejes(ctx, e, ancho, alto, unidad);
     series(ctx, e, resultado, visual);
-    if (
-      visual.etapa < 2 ||
-      cursor === null ||
-      cursor < e.izquierda ||
-      cursor > e.derecha
-    ) {
-      return;
-    }
+    if (cursor === null || cursor < e.izquierda || cursor > e.derecha) return;
 
     const t = ((cursor - e.izquierda) / (e.derecha - e.izquierda)) * e.final;
     const i = buscarInstante(resultado.tiempo_s, t);
     const x = ejeX(e, resultado.tiempo_s[i]);
-    const temp = resultado.temperatura_c[i];
+    const valor = esPotencia
+      ? resultado.potencia_w[i]
+      : resultado.temperatura_c[i];
     ctx.strokeStyle = color("secundario");
     ctx.lineWidth = 0.8;
     linea(ctx, x, e.arriba, x, e.abajo);
     ctx.fillStyle = color("acento");
-    punto(ctx, x, ejeY(e, temp), 4.5);
+    punto(ctx, x, ejeY(e, valor), 4.5);
     lectura.textContent =
       numero.format(resultado.tiempo_s[i]) +
       " s · " +
-      numero.format(temp) +
-      " °C";
+      numero.format(valor) +
+      " " +
+      unidad;
     lectura.hidden = false;
   }
 

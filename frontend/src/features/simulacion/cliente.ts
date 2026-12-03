@@ -115,7 +115,10 @@ export function iniciarSimulador(): void {
   csv.addEventListener("click", () => {
     if (resultado) exportarCsv(resultado);
   });
-  png.addEventListener("click", () => exportarPng(canvas));
+  png.addEventListener("click", () => {
+    pasos.verResultadoFinal();
+    exportarPng(canvas);
+  });
   plantilla?.addEventListener("click", () => descargarPlantillaCsv());
   configurarOrigen(formulario);
   formulario.requestSubmit();

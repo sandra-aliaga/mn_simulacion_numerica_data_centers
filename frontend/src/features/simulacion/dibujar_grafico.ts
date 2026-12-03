@@ -17,8 +17,15 @@ interface Escala {
   final: number;
 }
 
-export function escalas(o: Resultado, ancho: number, alto: number): Escala {
-  const valores = [...o.temperatura_c, ...o.mediciones.temperatura_c];
+export function escalas(
+  o: Resultado,
+  ancho: number,
+  alto: number,
+  esPotencia = false,
+): Escala {
+  const valores = esPotencia
+    ? [...o.potencia_w, ...o.muestras_entrada.potencia_w]
+    : [...o.temperatura_c, ...o.mediciones.temperatura_c];
   const min = Math.min(...valores);
   const max = Math.max(...valores);
   const margen = Math.max((max - min) * 0.12, 0.6);
@@ -72,6 +79,7 @@ export function ejes(
   e: Escala,
   ancho: number,
   alto: number,
+  unidad: string,
 ): void {
   ctx.strokeStyle = color("linea");
   ctx.fillStyle = color("secundario");
@@ -95,7 +103,7 @@ export function ejes(
     }
   }
   ctx.textAlign = "left";
-  ctx.fillText("°C", e.izquierda, 13);
+  ctx.fillText(unidad, e.izquierda, 13);
   ctx.textAlign = "center";
   ctx.fillText("Tiempo (s)", (e.izquierda + e.derecha) / 2, alto - 7);
 }
@@ -109,19 +117,23 @@ export function series(
   const { etapa, progreso } = visual;
   const p = Math.min(1, Math.max(0, progreso));
 
-  // Etapa 1: nodos de entrada del spline y puntos medidos
-  const nodos = r.muestras_entrada?.tiempo_s ?? [];
-  if (etapa === 1 && nodos.length > 0 && nodos.length <= 32) {
-    const limite = Math.max(1, Math.ceil(nodos.length * p));
-    ctx.save();
-    ctx.strokeStyle = color("acento-suave");
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 3]);
-    for (let i = 0; i < limite; i += 1) {
-      const x = ejeX(e, nodos[i]);
-      linea(ctx, x, e.arriba, x, e.abajo);
+  if (etapa === 1) {
+    const ultimo = Math.max(1, Math.floor((r.tiempo_s.length - 1) * p));
+    ctx.strokeStyle = color("acento");
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(ejeX(e, r.tiempo_s[0]), ejeY(e, r.potencia_w[0]));
+    for (let i = 1; i <= ultimo; i += 1) {
+      ctx.lineTo(ejeX(e, r.tiempo_s[i]), ejeY(e, r.potencia_w[i]));
     }
-    ctx.restore();
+    ctx.stroke();
+    ctx.fillStyle = color("medida");
+    const entradas = r.muestras_entrada;
+    entradas.tiempo_s.forEach((t, i) => {
+      if (t <= r.tiempo_s[ultimo])
+        punto(ctx, ejeX(e, t), ejeY(e, entradas.potencia_w[i]), 3.4);
+    });
+    return;
   }
 
   // Etapa 3: umbral y banda de bisección estrechándose
@@ -146,7 +158,7 @@ export function series(
         a = iters[idx].a_s;
         b = iters[idx].b_s;
       }
-      if (p < 0.99 || iters.length === 0) {
+      if (p < 0.99 && a < b) {
         const xa = ejeX(e, a);
         const xb = Math.max(xa + 2, ejeX(e, b));
         ctx.save();
@@ -195,24 +207,10 @@ export function series(
     }
   }
 
-  // Puntos medidos (o condición inicial en etapa 1 cuando no hay serie medida)
-  const medidas = r.mediciones.tiempo_s;
-  if (medidas.length > 0) {
-    const cantidad =
-      etapa === 1 ? Math.max(1, Math.ceil(medidas.length * p)) : medidas.length;
-    ctx.fillStyle = color("medida");
-    for (let i = 0; i < cantidad; i += 1) {
-      punto(
-        ctx,
-        ejeX(e, medidas[i]),
-        ejeY(e, r.mediciones.temperatura_c[i]),
-        etapa === 1 ? 3.8 : 3,
-      );
-    }
-  } else if (etapa === 1 && r.tiempo_s.length > 0) {
-    ctx.fillStyle = color("acento");
-    punto(ctx, ejeX(e, r.tiempo_s[0]), ejeY(e, r.temperatura_c[0]), 4.5);
-  }
+  ctx.fillStyle = color("medida");
+  r.mediciones.tiempo_s.forEach((t, i) => {
+    punto(ctx, ejeX(e, t), ejeY(e, r.mediciones.temperatura_c[i]), 3);
+  });
 
   // Marcador final del cruce de bisección
   if (etapa === 3 && p >= 0.8 && r.cruce.tiempo_s !== null && umbralVisible) {

@@ -22,6 +22,7 @@ function [cruce, traza] = cruce_biseccion(f, tiempo, temperatura, umbral, tolera
       cruce.tiempo_s = fin;
     endif
     cruce.ancho_s = 0;
+    traza.inicio_s = traza.fin_s = cruce.tiempo_s;
     return;
   endif
 

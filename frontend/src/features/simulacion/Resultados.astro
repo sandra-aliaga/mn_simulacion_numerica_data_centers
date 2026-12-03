@@ -36,7 +36,7 @@ const indicadores = [
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-lg font-bold tracking-tight">
+          <h2 id="titulo-grafico" class="text-lg font-bold tracking-tight">
             Temperatura en el tiempo
           </h2>
           <span
@@ -73,12 +73,16 @@ const indicadores = [
       aria-label="Series de la gráfica"
     >
       <li class="flex items-center gap-2">
-        <span class="w-5 border-t-2 border-acento"></span>Simulada
+        <span class="w-5 border-t-2 border-acento"></span><span id="texto-curva"
+          >Simulada</span
+        >
       </li>
       <li id="leyenda-medida" class="flex items-center gap-2">
-        <span class="size-2 rounded-full bg-medida"></span>Medida
+        <span class="size-2 rounded-full bg-medida"></span><span
+          id="texto-medidas">Medida</span
+        >
       </li>
-      <li class="flex items-center gap-2">
+      <li id="leyenda-umbral" class="flex items-center gap-2">
         <span class="w-5 border-t-2 border-dashed border-umbral"></span>Umbral
       </li>
     </ul>
