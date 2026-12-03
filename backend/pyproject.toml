@@ -1,0 +1,11 @@
+[project]
+name = "api-termica"
+version = "0.9.0b0"
+requires-python = ">=3.11"
+dependencies = ["fastapi==0.163.0", "uvicorn==0.55.0"]
+
+[dependency-groups]
+dev = ["httpx"]
+
+[tool.ruff]
+line-length = 100
