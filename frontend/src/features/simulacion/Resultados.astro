@@ -1,0 +1,80 @@
+---
+const indicadores = [
+  ["maxima", "Pico calculado"],
+  ["cruce", "Primer cruce"],
+  ["error", "Error máximo (analítico)"],
+];
+---
+
+<section class="min-w-0 space-y-4" aria-label="Resultados de la simulación">
+  <div class="grid gap-3 sm:grid-cols-3">
+    {
+      indicadores.map(([id, etiqueta]) => (
+        <div class="panel min-w-0 px-5 py-4">
+          <p
+            id={id + "-etiqueta"}
+            class="text-sm font-semibold text-secundario"
+          >
+            {etiqueta}
+          </p>
+          <p
+            id={id}
+            class="mt-1 font-mono text-2xl font-semibold tracking-tight text-tinta tabular-nums"
+          >
+            ·
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="panel p-5 sm:p-6">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold tracking-tight">
+          Temperatura en el tiempo
+        </h2>
+        <p id="resumen-origen" class="mt-1 text-sm text-secundario"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="descargar-csv" type="button" class="accion" disabled
+          >Exportar CSV</button
+        >
+        <button id="descargar-png" type="button" class="accion" disabled
+          >PNG</button
+        >
+      </div>
+    </div>
+    <div class="relative mt-4">
+      <canvas
+        id="grafico"
+        aria-label="Gráfica de temperatura del procesador en el tiempo"
+        role="img"
+        class="block h-72 w-full sm:h-92"></canvas>
+      <p
+        id="lectura-grafico"
+        class="pointer-events-none absolute top-2 right-2 rounded-lg border border-linea bg-superficie px-3 py-1.5 text-sm tabular-nums"
+        hidden
+      >
+      </p>
+    </div>
+    <ul
+      class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-secundario"
+      aria-label="Series de la gráfica"
+    >
+      <li class="flex items-center gap-2">
+        <span class="w-5 border-t-2 border-acento"></span>Simulada
+      </li>
+      <li id="leyenda-medida" class="flex items-center gap-2">
+        <span class="size-2 rounded-full bg-medida"></span>Medida
+      </li>
+      <li class="flex items-center gap-2">
+        <span class="w-5 border-t-2 border-dashed border-umbral"></span>Umbral
+      </li>
+    </ul>
+    <p
+      id="detalle-numerico"
+      class="mt-4 border-t border-linea pt-3 text-sm leading-relaxed text-secundario"
+    >
+    </p>
+  </div>
+</section>

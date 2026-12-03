@@ -1,0 +1,109 @@
+---
+import Campo from "./Campo.astro";
+---
+
+<form id="formulario-simulacion" class="panel min-w-0 space-y-5 p-5 sm:p-6">
+  <div class="border-b border-linea pb-4">
+    <h2 class="text-lg font-bold tracking-tight">Configurar simulación</h2>
+  </div>
+  <div>
+    <label for="origen" class="mb-1 block text-sm font-semibold"
+      >Origen de datos</label
+    >
+    <select id="origen" name="origen" class="campo">
+      <option value="constante">Caso de referencia</option>
+      <option value="rise_aire">RISE · Refrigeración por aire</option>
+      <option value="bmc_estres">BMCData · Ensayo medido</option>
+      <option value="sintetico">Cambios de carga sintéticos</option>
+      <option value="archivo">Cargar CSV propio</option>
+    </select>
+    <p id="detalle-origen" class="mt-2 text-sm leading-snug text-secundario">
+      Entradas constantes con solución analítica.
+    </p>
+    <div id="carga-csv" class="mt-3" hidden>
+      <label for="archivo" class="mb-1 block text-sm font-medium"
+        >Archivo CSV</label
+      >
+      <input
+        type="file"
+        id="archivo"
+        name="archivo"
+        accept=".csv,text/csv"
+        class="campo file:mr-2 file:font-semibold file:text-acento"
+      />
+    </div>
+  </div>
+  <fieldset id="entradas-constantes" class="grid grid-cols-2 gap-3">
+    <legend class="mb-2 text-sm font-semibold">Condiciones constantes</legend>
+    <Campo
+      nombre="potencia_w"
+      etiqueta="Potencia"
+      unidad="W"
+      valor={100}
+      minimo={0}
+    />
+    <Campo nombre="aire_c" etiqueta="Aire de entrada" unidad="°C" valor={25} />
+    <Campo
+      nombre="duracion_s"
+      etiqueta="Duración"
+      unidad="s"
+      valor={600}
+      minimo={0.000001}
+      maximo={86400}
+    />
+  </fieldset>
+  <fieldset class="grid grid-cols-2 gap-3">
+    <legend class="mb-2 text-sm font-semibold">Modelo térmico</legend>
+    <Campo
+      nombre="resistencia_kw"
+      etiqueta="Resistencia"
+      unidad="K/W"
+      valor={0.34}
+      minimo={0.000001}
+    />
+    <Campo
+      nombre="capacidad_jk"
+      etiqueta="Capacidad"
+      unidad="J/K"
+      valor={340}
+      minimo={0.000001}
+    />
+    <Campo
+      nombre="inicial_c"
+      etiqueta="Temperatura inicial"
+      unidad="°C"
+      valor={42}
+      opcional
+    />
+    <Campo nombre="umbral_c" etiqueta="Umbral" unidad="°C" valor={51} />
+    <Campo
+      nombre="paso_s"
+      etiqueta="Paso máximo"
+      unidad="s"
+      valor={20}
+      minimo={0.000001}
+    />
+    <Campo
+      nombre="tolerancia_s"
+      etiqueta="Tolerancia de cruce"
+      unidad="s"
+      valor={0.1}
+      minimo={0.000001}
+      maximo={1}
+    />
+  </fieldset>
+  <button
+    id="simular"
+    type="submit"
+    class="min-h-12 w-full rounded-lg bg-acento px-4 font-semibold text-white hover:bg-acento-oscuro disabled:opacity-60"
+  >
+    Simular
+  </button>
+  <p
+    id="estado-simulacion"
+    role="status"
+    aria-live="polite"
+    class="min-h-5 text-sm text-secundario"
+  >
+  </p>
+</form>

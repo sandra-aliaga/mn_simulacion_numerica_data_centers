@@ -1,0 +1,48 @@
+<section
+  id="metodos"
+  class="panel scroll-mt-6 p-5 sm:p-7"
+  aria-labelledby="titulo-metodos"
+>
+  <h2 id="titulo-metodos" class="text-lg font-bold tracking-tight">
+    Métodos y datos
+  </h2>
+  <div class="mt-4 grid gap-5 sm:grid-cols-3">
+    <div>
+      <h3 class="font-semibold">Spline cúbico natural</h3>
+      <p class="mt-1 text-sm leading-relaxed text-secundario">
+        Estima la potencia y el aire de entrada en los tiempos intermedios que
+        necesita RK4.
+      </p>
+    </div>
+    <div>
+      <h3 class="font-semibold">Runge-Kutta de cuarto orden</h3>
+      <p class="mt-1 text-sm leading-relaxed text-secundario">
+        Integra el balance térmico con un paso máximo de simulación. Para
+        entradas constantes se compara con la solución analítica.
+      </p>
+    </div>
+    <div>
+      <h3 class="font-semibold">Bisección</h3>
+      <p class="mt-1 text-sm leading-relaxed text-secundario">
+        Reduce el intervalo que encierra el primer cruce detectable hasta
+        alcanzar la tolerancia solicitada.
+      </p>
+    </div>
+  </div>
+  <p
+    class="mt-5 border-t border-linea pt-4 text-sm leading-relaxed text-secundario"
+  >
+    El CSV usa <code class="font-mono">tiempo_s,potencia_w,aire_c,cpu_c</code>.
+    La temperatura de CPU es opcional. Si falta al inicio, indícala en el
+    formulario.{" "}
+    <a
+      class="font-semibold text-acento underline"
+      href="https://zenodo.org/records/23237930">Datos de RISE</a
+    >
+    <span aria-hidden="true"> · </span>
+    <a
+      class="font-semibold text-acento underline"
+      href="https://github.com/arealuser/bmcdata">Ensayo BMCData</a
+    >
+  </p>
+</section>

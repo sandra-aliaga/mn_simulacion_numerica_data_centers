@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme static {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --color-lienzo: #f2f5f6;
+  --color-superficie: #ffffff;
+  --color-tinta: #17292e;
+  --color-secundario: #465e64;
+  --color-linea: #cedbdc;
+  --color-acento: #006a60;
+  --color-acento-oscuro: #005147;
+  --color-acento-suave: #e0f3ee;
+  --color-noche: #102b2d;
+  --color-noche-claro: #1c3d40;
+  --color-noche-texto: #c6e2df;
+  --color-umbral: #9a4d19;
+  --color-medida: #3a5896;
+  --color-fallo: #a12438;
+}
+
+@layer base {
+  body {
+    @apply bg-lienzo font-sans text-tinta antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 3px;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-linea bg-superficie;
+  }
+  .campo {
+    @apply w-full rounded-lg border border-linea bg-superficie px-3.5 py-2.5 text-sm text-tinta;
+  }
+  input[type="number"].campo {
+    appearance: textfield;
+  }
+  input[type="number"].campo::-webkit-inner-spin-button,
+  input[type="number"].campo::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .accion {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-linea px-3.5 text-sm font-semibold hover:bg-lienzo disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}

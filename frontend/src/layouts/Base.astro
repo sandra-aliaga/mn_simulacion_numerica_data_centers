@@ -1,0 +1,36 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102b2d" />
+    <title>Simulador térmico | Métodos Numéricos</title>
+  </head>
+  <body>
+    <header class="border-b border-linea bg-superficie">
+      <div
+        class="mx-auto flex max-w-362 flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-4 sm:px-9"
+      >
+        <a href="/" class="flex items-center gap-3 font-bold tracking-tight">
+          <span
+            class="grid size-9 place-items-center rounded-lg bg-acento text-lg font-semibold text-white"
+            aria-hidden="true">T</span
+          >
+          Simulador térmico
+        </a>
+        <nav
+          class="flex gap-5 text-sm font-semibold text-secundario"
+          aria-label="Principal"
+        >
+          <a href="#simulacion" class="hover:text-acento">Simulación</a>
+          <a href="#metodos" class="hover:text-acento">Métodos y datos</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+  </body>
+</html>

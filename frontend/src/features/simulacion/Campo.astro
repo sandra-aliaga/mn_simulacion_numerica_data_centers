@@ -1,0 +1,44 @@
+---
+interface Props {
+  nombre: string;
+  etiqueta: string;
+  unidad: string;
+  valor?: number;
+  minimo?: number;
+  maximo?: number;
+  opcional?: boolean;
+}
+
+const {
+  nombre,
+  etiqueta,
+  unidad,
+  valor,
+  minimo,
+  maximo,
+  opcional = false,
+} = Astro.props;
+---
+
+<label class="min-w-0 space-y-1">
+  <span class="block text-sm font-medium">{etiqueta}</span>
+  <span class="relative block">
+    <input
+      class="campo pr-12 font-mono"
+      type="number"
+      step="any"
+      name={nombre}
+      value={valor}
+      min={minimo}
+      max={maximo}
+      required={!opcional}
+      placeholder={opcional ? "Auto" : undefined}
+    />
+    <span
+      class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-secundario"
+      aria-hidden="true"
+    >
+      {unidad}
+    </span>
+  </span>
+</label>
