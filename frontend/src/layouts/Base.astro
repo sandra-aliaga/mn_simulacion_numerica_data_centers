@@ -7,28 +7,78 @@ import "../styles/global.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#102b2d" />
+    <meta name="theme-color" content="#1e0b16" />
     <title>Simulador térmico | Métodos Numéricos</title>
   </head>
   <body>
-    <header class="border-b border-linea bg-superficie">
+    <header class="border-b-4 border-acento bg-noche text-white">
       <div
-        class="mx-auto flex max-w-362 flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-4 sm:px-9"
+        class="mx-auto flex max-w-362 flex-col gap-3 px-5 py-4 sm:px-9 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
       >
-        <a href="/" class="flex items-center gap-3 font-bold tracking-tight">
-          <span
-            class="grid size-9 place-items-center rounded-lg bg-acento text-lg font-semibold text-white"
-            aria-hidden="true">T</span
+        <div class="flex items-start gap-3.5">
+          <a
+            href="/"
+            class="mt-0.5 grid size-10 shrink-0 place-items-center border border-acento bg-acento font-mono text-lg font-bold text-white"
+            aria-label="Inicio del simulador térmico"
           >
-          Simulador térmico
-        </a>
-        <nav
-          class="flex gap-5 text-sm font-semibold text-secundario"
-          aria-label="Principal"
+            T
+          </a>
+          <div class="min-w-0">
+            <p
+              class="font-mono text-[11px] tracking-wider text-noche-texto uppercase"
+            >
+              Métodos Numéricos · Versión C · GNU Octave
+            </p>
+            <h1
+              class="text-xl leading-tight font-bold tracking-tight text-white sm:text-2xl"
+            >
+              Respuesta térmica del servidor
+            </h1>
+            <p class="mt-0.5 text-xs text-noche-texto sm:text-sm">
+              Simula la temperatura de la CPU refrigerada por aire y ubica el
+              primer cruce del umbral.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-x-5 gap-y-2.5 lg:flex-col lg:items-end lg:gap-2"
         >
-          <a href="#simulacion" class="hover:text-acento">Simulación</a>
-          <a href="#metodos" class="hover:text-acento">Métodos y datos</a>
-        </nav>
+          <nav
+            class="flex flex-wrap items-center gap-5 text-sm font-semibold text-white"
+            aria-label="Principal"
+          >
+            <a
+              href="#simulacion"
+              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
+              >Simulación</a
+            >
+            <a
+              href="#panel-pasos"
+              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
+              >Paso a paso</a
+            >
+            <a
+              href="#metodos"
+              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
+              >Métodos y datos</a
+            >
+          </nav>
+          <ul
+            class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-noche-texto"
+            aria-label="Secuencia de métodos numéricos"
+          >
+            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+              1. Spline cúbico
+            </li>
+            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+              2. RK4
+            </li>
+            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+              3. Bisección
+            </li>
+          </ul>
+        </div>
       </div>
     </header>
     <slot />

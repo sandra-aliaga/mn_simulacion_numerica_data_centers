@@ -3,41 +3,43 @@
 @theme static {
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  --color-lienzo: #f2f5f6;
+  --color-lienzo: #f6f3f5;
   --color-superficie: #ffffff;
-  --color-tinta: #17292e;
-  --color-secundario: #465e64;
-  --color-linea: #cedbdc;
-  --color-acento: #006a60;
-  --color-acento-oscuro: #005147;
-  --color-acento-suave: #e0f3ee;
-  --color-noche: #102b2d;
-  --color-noche-claro: #1c3d40;
-  --color-noche-texto: #c6e2df;
-  --color-umbral: #9a4d19;
-  --color-medida: #3a5896;
-  --color-fallo: #a12438;
+  --color-tinta: #1d1018;
+  --color-secundario: #594452;
+  --color-linea: #d9ccd5;
+  --color-borde: #8f7a88;
+  --color-acento: #8b1256;
+  --color-acento-oscuro: #680b40;
+  --color-acento-suave: #f7e6f0;
+  --color-noche: #1e0b16;
+  --color-noche-claro: #3b182d;
+  --color-noche-texto: #f1d9e7;
+  --color-umbral: #b84a14;
+  --color-medida: #1f5a99;
+  --color-fallo: #b42318;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-lienzo font-sans text-tinta antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--color-acento);
-    outline-offset: 3px;
-  }
-  html {
-    scroll-behavior: smooth;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
   .panel {
-    @apply rounded-2xl border border-linea bg-superficie;
+    @apply border border-linea bg-superficie;
   }
   .campo {
-    @apply w-full rounded-lg border border-linea bg-superficie px-3.5 py-2.5 text-sm text-tinta;
+    @apply w-full border border-borde bg-superficie px-3.5 py-2.5 text-sm text-tinta;
   }
   input[type="number"].campo {
     appearance: textfield;
@@ -48,10 +50,10 @@
     margin: 0;
   }
   .accion {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-linea px-3.5 text-sm font-semibold hover:bg-lienzo disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 border border-borde bg-superficie px-3.5 text-sm font-semibold text-tinta hover:border-acento hover:bg-acento-suave/50 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .pestana {
-    @apply relative shrink-0 cursor-pointer px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-secundario hover:text-tinta;
+    @apply relative shrink-0 cursor-pointer px-2.5 py-2.5 text-xs font-semibold whitespace-nowrap text-secundario hover:text-tinta sm:px-3.5 sm:text-sm;
   }
   .pestana[aria-selected="true"] {
     @apply text-acento;
@@ -66,7 +68,7 @@
     overflow: auto;
     max-inline-size: 100%;
     max-block-size: 16rem;
-    @apply rounded-xl border border-linea bg-superficie;
+    @apply border border-linea bg-superficie;
   }
   .tabla-datos {
     border-collapse: separate;
@@ -81,10 +83,22 @@
   }
   .tabla-datos tbody td,
   .tabla-datos tbody th {
-    @apply border-b border-linea/60 px-3 py-1.5 whitespace-nowrap text-tinta;
+    @apply border-b border-linea/70 px-3 py-1.5 whitespace-nowrap text-tinta;
   }
   .tabla-datos tbody tr:last-child td,
   .tabla-datos tbody tr:last-child th {
     border-bottom: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .pestana[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+  .panel,
+  .campo,
+  .accion,
+  .tabla-marco {
+    border-color: CanvasText;
   }
 }

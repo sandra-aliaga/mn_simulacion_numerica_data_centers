@@ -155,6 +155,9 @@ export function crearControlPasos(
       const activa = i + 1 === etapa;
       tab.setAttribute("aria-selected", String(activa));
       tab.tabIndex = activa ? 0 : -1;
+      if (activa) {
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     });
     paneles.forEach((panel, i) => {
       const activa = i + 1 === etapa;

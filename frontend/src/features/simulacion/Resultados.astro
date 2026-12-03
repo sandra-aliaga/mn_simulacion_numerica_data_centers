@@ -12,16 +12,16 @@ const indicadores = [
   <div class="grid gap-3 sm:grid-cols-3">
     {
       indicadores.map(([id, etiqueta]) => (
-        <div class="panel min-w-0 px-5 py-4">
+        <div class="panel min-w-0 border-t-3 border-t-acento px-5 py-4">
           <p
             id={id + "-etiqueta"}
-            class="text-sm font-semibold text-secundario"
+            class="text-xs font-semibold tracking-wide text-secundario uppercase"
           >
             {etiqueta}
           </p>
           <p
             id={id}
-            class="mt-1 font-mono text-2xl font-semibold tracking-tight text-tinta tabular-nums"
+            class="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-tinta tabular-nums"
           >
             ·
           </p>
@@ -38,7 +38,7 @@ const indicadores = [
           </h2>
           <span
             id="etapa-grafico"
-            class="rounded-md bg-acento-suave px-2 py-0.5 font-mono text-xs font-semibold text-acento"
+            class="border border-acento/30 bg-acento-suave px-2 py-0.5 font-mono text-xs font-semibold text-acento"
           ></span>
         </div>
         <p id="resumen-origen" class="mt-1 text-sm text-secundario"></p>
@@ -60,7 +60,7 @@ const indicadores = [
         class="block h-72 w-full sm:h-92"></canvas>
       <p
         id="lectura-grafico"
-        class="pointer-events-none absolute top-2 right-2 rounded-lg border border-linea bg-superficie px-3 py-1.5 text-sm tabular-nums"
+        class="pointer-events-none absolute top-2 right-2 border border-borde bg-superficie px-3 py-1.5 font-mono text-xs tabular-nums"
         hidden
       >
       </p>

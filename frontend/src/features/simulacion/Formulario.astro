@@ -34,7 +34,7 @@ import Campo from "./Campo.astro";
         />
       </div>
       <div
-        class="space-y-2 rounded-xl border border-linea bg-lienzo/70 p-3 text-xs leading-relaxed text-secundario"
+        class="space-y-2 border border-linea border-l-3 border-l-acento bg-lienzo/70 p-3 text-xs leading-relaxed text-secundario"
       >
         <p class="font-semibold text-tinta">Formato esperado del CSV</p>
         <ul class="list-disc space-y-1 pl-4">
@@ -55,13 +55,13 @@ import Campo from "./Campo.astro";
           </li>
         </ul>
         <pre
-          class="overflow-x-auto rounded-lg border border-linea bg-superficie px-2.5 py-2 font-mono text-[11px] text-tinta">tiempo_s,potencia_w,aire_c,cpu_c
+          class="overflow-x-auto border border-linea bg-superficie px-2.5 py-2 font-mono text-[11px] text-tinta">tiempo_s,potencia_w,aire_c,cpu_c
 0,75,24.5,48.0
 60,110,24.8,52.4</pre>
         <button
           id="descargar-plantilla"
           type="button"
-          class="accion min-h-8 w-full bg-superficie text-xs"
+          class="accion min-h-8 w-full text-xs"
         >
           Descargar plantilla CSV
         </button>
@@ -130,7 +130,7 @@ import Campo from "./Campo.astro";
   <button
     id="simular"
     type="submit"
-    class="min-h-12 w-full rounded-lg bg-acento px-4 font-semibold text-white hover:bg-acento-oscuro disabled:opacity-60"
+    class="min-h-12 w-full cursor-pointer border border-acento bg-acento px-4 font-semibold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:opacity-60"
   >
     Simular
   </button>
