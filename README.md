@@ -1,18 +1,46 @@
-# Simulador térmico de un servidor
+# Simulación numérica de la respuesta térmica de un servidor refrigerado por aire ante cambios de carga
 
-Trabajo final de Métodos Numéricos, versión C. La plataforma calcula la respuesta de una CPU refrigerada por aire y ubica el primer cruce detectable de un umbral mediante spline cúbico natural, Runge-Kutta de cuarto orden y bisección.
+**Universidad Nacional de San Agustín de Arequipa**
 
-## Organización
+Facultad de Ingeniería de Producción y Servicios · Escuela Profesional de Ingeniería de Sistemas
+
+| Datos del proyecto | |
+| --- | --- |
+| Estudiante | Sandra Gabriela Aliaga Chaiña |
+| Asignatura | Métodos Numéricos |
+| Docente | Jesús Heraclio Zúñiga Cueva |
+| Modalidad | Trabajo final individual, versión C |
+
+## Objetivo y alcance
+
+El proyecto estima cómo cambia la temperatura de una CPU refrigerada por aire ante variaciones de carga y cuándo alcanza un umbral térmico. Un spline cúbico natural reconstruye la potencia y la temperatura del aire de entrada a partir de observaciones discretas. Runge-Kutta de cuarto orden (RK4) integra el balance de energía de un nodo y la bisección localiza el primer cruce detectable. Los tres métodos se implementaron en GNU Octave y se pueden ejecutar desde la interfaz web.
+
+## Diseño experimental y datos
+
+| Evaluación | Evidencia |
+| --- | --- |
+| Reconstrucción de entradas | Se retiraron muestras del [tramo de demostración de RISE](backend/datos/ejemplos/rise_demo.csv) y del [registro completo](backend/datos/ejemplos/rise_caso_1.csv) para comparar el spline con la interpolación lineal. |
+| Exactitud numérica | Una solución analítica con entradas constantes sirve para comprobar la convergencia de RK4 y el error en el tiempo de cruce calculado por bisección. |
+| Sensibilidad | Se varió la temperatura del aire de entrada entre 18 y 27 °C para medir su efecto en el tiempo hasta el umbral del caso de prueba. |
+| Contraste con mediciones | RISE es el caso principal. Se ajustó la resistencia térmica con cinco muestras del tramo de demostración y se evaluó con las catorce siguientes. [BMCData](backend/datos/ejemplos/bmc_estres.csv) aporta un ensayo complementario en el que la potencia corresponde al servidor completo. |
+
+La [documentación de datos](backend/datos/README.md) describe las fuentes, las transformaciones y los casos sintéticos de prueba.
+
+## Entregables
+
+1. [Perfil del proyecto](primer_entregable/1_perfil_de_proyecto.docx.pdf).
+2. Plataforma web en el repositorio, versión `v0.9-beta` e [informe de control de calidad](segundo_entregable/Reporte_QA.md).
+3. [Artículo en formato IEEE](articulo/articulo.pdf), con [fuente LaTeX](articulo/articulo.tex) y [bibliografía BibTeX](articulo/referencias.bib).
+
+## Organización del repositorio
 
 | Carpeta | Contenido |
 | --- | --- |
-| [primer_entregable](primer_entregable/) | Perfil del proyecto en PDF. |
-| [frontend](frontend/) | Astro y TypeScript. Formulario, gráfica y exportaciones se organizan por función. Los tokens de color se declaran en [global.css](frontend/src/styles/global.css) con Tailwind. |
-| [backend/app](backend/app/) | FastAPI. Valida la solicitud de simulación y administra la ejecución de Octave. |
-| [backend/octave](backend/octave/) | Rutinas numéricas en archivos .m y verificación matemática. |
-| [backend/datos](backend/datos/) | CSV de prueba, datos originales y scripts de preparación. |
-| [segundo_entregable](segundo_entregable/) | Reporte de control de calidad de la beta. |
-| [articulo](articulo/) | Borrador en LaTeX y BibTeX para el tercer entregable. |
+| [frontend](frontend/) | Interfaz en Astro, TypeScript y Tailwind CSS. |
+| [backend/app](backend/app/) | API en FastAPI para validar la entrada y ejecutar Octave. |
+| [backend/octave](backend/octave/) | Implementación y pruebas de los métodos numéricos. |
+| [backend/datos](backend/datos/) | Fuentes, CSV de demostración y preparación de datos. |
+| [articulo](articulo/) | Fuentes del artículo, experimentos reproducibles y figuras. |
 
 ## Ejecutar la plataforma
 
@@ -38,22 +66,21 @@ El Dockerfile agrupa Astro, FastAPI, Octave y los CSV de demostración en una im
     docker build -t simulador-termico .
     docker run --rm -p 8000:8000 simulador-termico
 
-## Artículo
+## Reproducción del artículo
 
+    make experimentos
     make pdf
 
-La compilación usa XeLaTeX, BibTeX, Nimbus Roman y FreeSerif. El [PDF](articulo/articulo.pdf) se genera en la carpeta del [LaTeX editable](articulo/articulo.tex).
+`make experimentos` ejecuta [experimentos.m](articulo/experimentos.m) en GNU Octave y genera las gráficas numéricas con Python y Matplotlib. La compilación del PDF usa XeLaTeX, BibTeX, Nimbus Roman y FreeSerif.
 
-### Código para la defensa
+## Referencia para la sustentación
 
-`make experimentos` ejecuta [experimentos.m](articulo/experimentos.m) y genera las gráficas del artículo a partir de sus resultados.
-
-| Si el docente pide ver… | Archivo |
+| Procedimiento | Archivo |
 | --- | --- |
 | Construcción y evaluación del spline cúbico natural | [spline_natural.m](backend/octave/spline_natural.m), [evaluar_spline.m](backend/octave/evaluar_spline.m) |
-| Las cuatro pendientes de Runge-Kutta | [paso_rk4.m](backend/octave/paso_rk4.m) |
-| El encierro y la búsqueda del primer cruce | [malla_tiempo.m](backend/octave/malla_tiempo.m), [cruce_biseccion.m](backend/octave/cruce_biseccion.m) |
-| Cómo se conectan los tres métodos | [respuesta_termica.m](backend/octave/respuesta_termica.m) |
+| Cálculo de las cuatro pendientes de Runge-Kutta | [paso_rk4.m](backend/octave/paso_rk4.m) |
+| Identificación del intervalo y búsqueda del primer cruce | [malla_tiempo.m](backend/octave/malla_tiempo.m), [cruce_biseccion.m](backend/octave/cruce_biseccion.m) |
+| Secuencia de cálculo de los tres métodos | [respuesta_termica.m](backend/octave/respuesta_termica.m) |
 | Comparación del spline con la interpolación lineal | [exp1_interpolacion.m](articulo/experimentos/exp1_interpolacion.m) |
 | Comparación de RK4 y bisección con la solución analítica | [exp2_convergencia_rk4.m](articulo/experimentos/exp2_convergencia_rk4.m) |
 | Efecto de la temperatura de entrada en el tiempo de cruce | [exp3_sensibilidad_ashrae.m](articulo/experimentos/exp3_sensibilidad_ashrae.m) |
