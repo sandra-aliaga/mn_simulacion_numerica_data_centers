@@ -46,6 +46,7 @@
 \definecolor{tinta}{HTML}{1D1018}
 
 \begin{document}
+\bstctlcite{controlIEEE}
 
 \title{Simulación numérica de la respuesta térmica de un servidor refrigerado por aire ante cambios de carga}
 
@@ -110,6 +111,11 @@ Para cualquier umbral $T_{\mathrm{umbral}}$ estrictamente comprendido entre $T_0
 \end{equation}
 Las expresiones \eqref{eq:exacta} y \eqref{eq:cruce-exacto} constituyen la referencia exacta para medir el error de discretización de RK4 y la exactitud temporal de la bisección.
 
+\section{Metodología Numérica e Implementación}
+\label{sec:metodologia}
+
+El simulador se organiza como un flujo secuencial donde la salida de cada método numérico alimenta directamente a la etapa posterior, tal como ilustra la Fig.~\ref{fig:flujo}. Todos los algoritmos numéricos fueron programados explícitamente en archivos \textit{.m} de GNU Octave~11.3.0 \cite{octave}, sin recurrir a rutinas de caja negra para los tres métodos principales.
+
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
@@ -146,11 +152,6 @@ Las expresiones \eqref{eq:exacta} y \eqref{eq:cruce-exacto} constituyen la refer
 \caption{Flujo de cálculo en cascada del simulador térmico: cada rutina en GNU Octave alimenta directamente a la etapa siguiente y expone sus trazas intermedias hacia la interfaz web.}
 \label{fig:flujo}
 \end{figure*}
-
-\section{Metodología Numérica e Implementación}
-\label{sec:metodologia}
-
-El simulador se organiza como un flujo secuencial donde la salida de cada método numérico alimenta directamente a la etapa posterior, tal como ilustra la Fig.~\ref{fig:flujo}. Todos los algoritmos numéricos fueron programados explícitamente en archivos \textit{.m} de GNU Octave~11.3.0 \cite{octave}, sin recurrir a rutinas de caja negra para los tres métodos principales.
 
 \subsection{Interpolación mediante spline cúbico natural}
 
@@ -238,18 +239,18 @@ Potencia negativa & \multicolumn{2}{c}{No} & \multicolumn{2}{c}{No} \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+En los dos conjuntos, la interpolación lineal obtuvo un RMSE de potencia menor que el spline: $3.38$ frente a $4.40\,\mathrm{W}$ en el tramo de demostración y $4.55$ frente a $5.47\,\mathrm{W}$ en el caso completo. La Fig.~\ref{fig:interpolacion} compara las curvas construidas con las muestras conservadas. Por separado, la Tabla~\ref{tab:interpolacion} muestra que, al ajustar el spline con todas las muestras, su rango rebasa el de las observaciones en puntos de la malla fina. En esa inspección no se encontró potencia negativa. La diferencia de RMSE respalda la conveniencia de probar interpolación que conserve la forma cerca de cambios bruscos \cite{fritsch}.
+
+\begin{figure}[!b]
 \centering
 \includegraphics[width=\columnwidth]{figuras/fig_interpolacion.pdf}
 \caption{Reconstrucción de la potencia de CPU en el tramo de demostración de RISE con cinco muestras retiradas: spline cúbico natural frente a interpolación lineal.}
 \label{fig:interpolacion}
 \end{figure}
 
-En los dos conjuntos, la interpolación lineal obtuvo un RMSE de potencia menor que el spline: $3.38$ frente a $4.40\,\mathrm{W}$ en el tramo de demostración y $4.55$ frente a $5.47\,\mathrm{W}$ en el caso completo. La Fig.~\ref{fig:interpolacion} compara las curvas construidas con las muestras conservadas. Por separado, la Tabla~\ref{tab:interpolacion} muestra que, al ajustar el spline con todas las muestras, su rango rebasa el de las observaciones en puntos de la malla fina. En esa inspección no se encontró potencia negativa. La diferencia de RMSE respalda la conveniencia de probar interpolación que conserve la forma cerca de cambios bruscos \cite{fritsch}.
-
 \subsection{Convergencia de RK4 y localización del cruce}
 
-La Tabla~\ref{tab:convergencia} presenta el estudio de convergencia de RK4 para $h\in\{20,10,5\}\,\mathrm{s}$, evaluando el error absoluto máximo frente a \eqref{eq:exacta} sobre los mismos $31$ instantes de la malla gruesa ($t=0,20,\dots,600\,\mathrm{s}$). Al reducir $h$ a la mitad, el error disminuye por factores de $17.20$ y $16.59$, arrojando órdenes empíricos de convergencia $p=\log_2\big(E(h)/E(h/2)\big)$ iguales a $4.10$ y $4.05$, en estrecha concordancia con el orden teórico $O(h^4)$ de RK4 \cite{hairer}.
+La Tabla~\ref{tab:convergencia} presenta el estudio de convergencia de RK4 para $h\in\{20,10,5\}\,\mathrm{s}$, evaluando el error absoluto máximo frente a \eqref{eq:exacta} sobre los mismos $31$ instantes de la malla gruesa ($t=0,20,\dots,600\,\mathrm{s}$). Al reducir $h$ a la mitad, el error disminuye por factores de $17.20$ y $16.59$, arrojando órdenes empíricos de convergencia $p=\log_2\big(E(h)/E(h/2)\big)$ iguales a $4.10$ y $4.05$, en estrecha concordancia con el orden teórico $O(h^4)$ de RK4 \cite{hairer}, como muestra la Fig.~\ref{fig:conv-sens}(a).
 
 \begin{table}[t]
 \centering
@@ -291,16 +292,16 @@ Respecto a la bisección, con tolerancia $\mathrm{tol}=0.1\,\mathrm{s}$ las tres
 \end{tabular}
 \end{table}
 
+\subsection{Sensibilidad al aire de entrada en el rango ASHRAE}
+
+Para ilustrar la utilidad ingenieril del simulador en la toma de decisiones operativas, se mantuvo constante la carga ($P=100\,\mathrm{W}$, $T_0=42\,{}^\circ\mathrm{C}$, $T_{\mathrm{umbral}}=51\,{}^\circ\mathrm{C}$, $h=10\,\mathrm{s}$) y se varió la temperatura del aire de entrada $T_a$ entre $18$ y $27\,{}^\circ\mathrm{C}$, correspondiente a la envolvente recomendada por ASHRAE para servidores de clases A1 a A4 \cite{ashrae}. Este rango se refiere al aire de entrada. El umbral de $51\,{}^\circ\mathrm{C}$ es una condición del caso de prueba. Como se aprecia en la Fig.~\ref{fig:conv-sens}(b), elevar $T_a$ de $18$ a $27\,{}^\circ\mathrm{C}$ desplaza el equilibrio de $52$ a $61\,{}^\circ\mathrm{C}$ y recorta el tiempo disponible antes de alcanzar el umbral de $266.18$ a $74.19\,\mathrm{s}$, una reducción del $72.1\%$. En todos los puntos evaluados, la discrepancia entre la simulación numérica y \eqref{eq:cruce-exacto} fue inferior a $0.005\,\mathrm{s}$.
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figuras/fig_convergencia_sensibilidad.pdf}
 \caption{Validación numérica del caso de referencia: (a) convergencia de orden cuatro de RK4 al reducir el tamaño de paso $h$; (b) reducción no lineal del tiempo hasta cruzar el umbral de $51\,{}^\circ\mathrm{C}$ al aumentar el aire de entrada en el rango recomendado por ASHRAE ($18$–$27\,{}^\circ\mathrm{C}$).}
 \label{fig:conv-sens}
 \end{figure*}
-
-\subsection{Sensibilidad al aire de entrada en el rango ASHRAE}
-
-Para ilustrar la utilidad ingenieril del simulador en la toma de decisiones operativas, se mantuvo constante la carga ($P=100\,\mathrm{W}$, $T_0=42\,{}^\circ\mathrm{C}$, $T_{\mathrm{umbral}}=51\,{}^\circ\mathrm{C}$, $h=10\,\mathrm{s}$) y se varió la temperatura del aire de entrada $T_a$ entre $18$ y $27\,{}^\circ\mathrm{C}$, correspondiente a la envolvente recomendada por ASHRAE para servidores de clases A1 a A4 \cite{ashrae}. Este rango se refiere al aire de entrada. El umbral de $51\,{}^\circ\mathrm{C}$ es una condición del caso de prueba. Como se aprecia en la Fig.~\ref{fig:conv-sens}(b), elevar $T_a$ de $18$ a $27\,{}^\circ\mathrm{C}$ desplaza el equilibrio de $52$ a $61\,{}^\circ\mathrm{C}$ y recorta el tiempo disponible antes de alcanzar el umbral de $266.18$ a $74.19\,\mathrm{s}$, una reducción del $72.1\%$. En todos los puntos evaluados, la discrepancia entre la simulación numérica y \eqref{eq:cruce-exacto} fue inferior a $0.005\,\mathrm{s}$.
 
 \subsection{Contraste experimental con RISE y plataforma web}
 
@@ -339,14 +340,14 @@ BMCData$^{\mathrm{a}}$ & $55$ & $0.0250$ & $0.8632$ & $26.4$ / $121.0^{\mathrm{b
 
 La Fig.~\ref{fig:interfaz} muestra la interfaz durante la simulación del caso RISE. La plataforma presenta coeficientes y pasos de RK4 representativos, las iteraciones de bisección y un resumen textual construido en Octave con los resultados de cada etapa. Se verificaron las rutinas numéricas mediante \texttt{verificar.m}, la integración de la API mediante solicitudes ASGI y la compilación y comprobación de tipos de Astro.
 
-\begin{figure*}[t]
+\begin{figure}[!t]
 \centering
 \setlength{\fboxsep}{0pt}
 \setlength{\fboxrule}{0.4pt}
-\fbox{\includegraphics[height=0.45\textheight,keepaspectratio]{figuras/fig_interfaz.png}}
+\fbox{\includegraphics[width=\dimexpr\columnwidth-2\fboxrule\relax,height=0.45\textheight,keepaspectratio]{figuras/fig_interfaz.png}}
 \caption{Plataforma web funcional (Astro, FastAPI y GNU Octave) ejecutando el ensayo RISE: panel de configuración, indicadores numéricos, trayectoria térmica interactiva, tabla de iteraciones de bisección y resumen de cálculo generado en Octave.}
 \label{fig:interfaz}
-\end{figure*}
+\end{figure}
 
 \section{Conclusiones y Trabajo Futuro}
 \label{sec:conclusiones}
@@ -361,7 +362,7 @@ Se implementó un simulador térmico de primer orden para una CPU refrigerada po
 
 Como trabajo futuro se propone incorporar interpolación cúbica monótona por tramos \cite{fritsch,butland} para reducir sobreoscilaciones junto a cambios de carga, implementar esquemas de paso adaptativo como Runge–Kutta–Fehlberg (RKF45) para optimizar el costo computacional en horizontes largos, y extender el modelo a redes térmicas de dos nodos con resistencia convectiva dependiente de la velocidad de los ventiladores.
 
-\IEEEtriggeratref{11}
+\IEEEtriggeratref{10}
 \bibliographystyle{IEEE-conference-template-062824/IEEEtran}
 \bibliography{referencias}
 
