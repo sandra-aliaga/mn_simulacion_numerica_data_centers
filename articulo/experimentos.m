@@ -23,7 +23,9 @@ P_ref = 100;
 Ta_ref = 25;
 U_ref = 51;
 
-[rise_demo, rise_comp, bmc] = exp4_contraste_medido(datos_demo, datos_comp, datos_bmc, C_ref);
+rise_demo = exp4_rise_demo(datos_demo, C_ref);
+rise_comp = exp4_rise_completo(datos_comp, rise_demo.R_ajustada_kw, C_ref);
+bmc = exp4_bmcdata(datos_bmc, C_ref);
 salida = struct( ...
   "exp1_demo", exp1_interpolacion(datos_demo, 3), ...
   "exp1_comp", exp1_interpolacion(datos_comp, 4), ...

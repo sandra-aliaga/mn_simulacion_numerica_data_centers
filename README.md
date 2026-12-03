@@ -43,3 +43,20 @@ El Dockerfile agrupa Astro, FastAPI, Octave y los CSV de demostración en una im
     make pdf
 
 La compilación usa XeLaTeX, BibTeX, Nimbus Roman y FreeSerif. El [PDF](articulo/articulo.pdf) se genera en la carpeta del [LaTeX editable](articulo/articulo.tex).
+
+### Código para la defensa
+
+`make experimentos` ejecuta [experimentos.m](articulo/experimentos.m) y genera las gráficas del artículo a partir de sus resultados.
+
+| Si el docente pide ver… | Archivo |
+| --- | --- |
+| Construcción y evaluación del spline cúbico natural | [spline_natural.m](backend/octave/spline_natural.m), [evaluar_spline.m](backend/octave/evaluar_spline.m) |
+| Las cuatro pendientes de Runge-Kutta | [paso_rk4.m](backend/octave/paso_rk4.m) |
+| El encierro y la búsqueda del primer cruce | [malla_tiempo.m](backend/octave/malla_tiempo.m), [cruce_biseccion.m](backend/octave/cruce_biseccion.m) |
+| Cómo se conectan los tres métodos | [respuesta_termica.m](backend/octave/respuesta_termica.m) |
+| Comparación del spline con la interpolación lineal | [exp1_interpolacion.m](articulo/experimentos/exp1_interpolacion.m) |
+| Comparación de RK4 y bisección con la solución analítica | [exp2_convergencia_rk4.m](articulo/experimentos/exp2_convergencia_rk4.m) |
+| Efecto de la temperatura de entrada en el tiempo de cruce | [exp3_sensibilidad_ashrae.m](articulo/experimentos/exp3_sensibilidad_ashrae.m) |
+| Calibración con cinco muestras y evaluación con el resto de RISE | [exp4_rise_demo.m](articulo/experimentos/exp4_rise_demo.m) |
+| Comparación de los dos ajustes en el caso completo de RISE | [exp4_rise_completo.m](articulo/experimentos/exp4_rise_completo.m) |
+| Contraste con BMCData | [exp4_bmcdata.m](articulo/experimentos/exp4_bmcdata.m) |
