@@ -1,5 +1,7 @@
 # Simulación numérica de la respuesta térmica de un servidor refrigerado por aire ante cambios de carga
 
+**[Abrir el simulador en Render](https://mn-simulacion-numerica-data-centers.onrender.com/)**
+
 **Universidad Nacional de San Agustín de Arequipa**
 
 Facultad de Ingeniería de Producción y Servicios · Escuela Profesional de Ingeniería de Sistemas
