@@ -1,24 +1,32 @@
 <section
-  id="panel-pasos"
-  class="panel p-5 sm:p-6"
+  id="metodos"
+  class="panel scroll-mt-6 p-5 sm:p-7"
   aria-labelledby="titulo-pasos"
 >
   <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b border-linea pb-3"
+    class="flex flex-wrap items-start justify-between gap-4 border-b border-linea pb-4"
   >
     <div>
-      <h2 id="titulo-pasos" class="text-lg font-bold tracking-tight">
-        Paso a paso en GNU Octave
-      </h2>
-      <p id="subtitulo-paso" class="mt-0.5 text-sm text-secundario">
-        Recorre cada etapa del cálculo o reproduce la secuencia completa.
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="titulo-pasos" class="text-lg font-bold tracking-tight">
+          Métodos numéricos y ejecución paso a paso (GNU Octave)
+        </h2>
+        <span
+          class="border border-turquesa/30 bg-turquesa-suave px-2 py-0.5 font-mono text-[11px] font-semibold text-turquesa-oscuro"
+        >
+          C · dT/dt = P(t) − [T(t) − Tₐ(t)] / R · τ = R·C
+        </span>
+      </div>
+      <p id="subtitulo-paso" class="mt-1.5 text-sm text-secundario">
+        Recorre cada etapa para ver el fundamento matemático junto con los
+        resultados reales calculados por Octave.
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
       <button
         id="reproducir-pasos"
         type="button"
-        class="accion min-h-9 px-3 text-xs"
+        class="accion min-h-9 border-turquesa bg-turquesa px-3.5 text-xs text-white hover:border-turquesa-oscuro hover:bg-turquesa-oscuro hover:text-white"
         disabled
       >
         Reproducir
@@ -26,7 +34,7 @@
       <button
         id="ver-final"
         type="button"
-        class="accion min-h-9 px-3 text-xs"
+        class="accion min-h-9 px-3.5 text-xs"
         disabled
       >
         Ver final
@@ -82,28 +90,55 @@
       aria-labelledby="tab-paso-1"
       hidden="until-found"
     >
-      <div class="space-y-3 pt-4">
-        <p id="resumen-spline" class="text-sm text-secundario"></p>
-        <div
-          tabindex="0"
-          role="region"
-          aria-label="Coeficientes del spline cúbico natural"
-          class="tabla-marco"
+      <div
+        class="grid gap-4 pt-4 lg:grid-cols-[minmax(17rem,21rem)_minmax(0,1fr)]"
+      >
+        <article
+          class="border border-linea border-l-3 border-l-turquesa bg-lienzo/65 p-4"
         >
-          <table class="tabla-datos">
-            <thead>
-              <tr>
-                <th scope="col">Tramo</th>
-                <th scope="col">Intervalo (s)</th>
-                <th scope="col">a (W)</th>
-                <th scope="col">b</th>
-                <th scope="col">c</th>
-                <th scope="col">d</th>
-                <th scope="col">Aire (°C)</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-spline"></tbody>
-          </table>
+          <p class="font-mono text-xs font-semibold text-turquesa">
+            ETAPA 1 · spline_natural.m
+          </p>
+          <h3 class="mt-1 font-semibold text-tinta">Spline cúbico natural</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-secundario">
+            A partir de las muestras discretas{" "}
+            <code class="font-mono text-tinta">(tᵢ, Pᵢ)</code>{" "}y{" "}
+            <code class="font-mono text-tinta">(tᵢ, Tₐ,ᵢ)</code>, arma y
+            resuelve un sistema tridiagonal con curvatura nula en los extremos (<code
+              class="font-mono text-tinta">M₀ = Mₙ = 0</code
+            >).
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-secundario">
+            <strong>Qué entrega:</strong> polinomios cúbicos por tramos con derivadas
+            continuas para evaluar{" "}
+            <code class="font-mono text-tinta">P(t)</code>{" "}y{" "}
+            <code class="font-mono text-tinta">Tₐ(t)</code> en cualquier instante
+            intermedio requerido por RK4.
+          </p>
+        </article>
+        <div class="min-w-0 space-y-2.5">
+          <p id="resumen-spline" class="text-sm text-secundario"></p>
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Coeficientes del spline cúbico natural"
+            class="tabla-marco"
+          >
+            <table class="tabla-datos">
+              <thead>
+                <tr>
+                  <th scope="col">Tramo</th>
+                  <th scope="col">Intervalo (s)</th>
+                  <th scope="col">a (W)</th>
+                  <th scope="col">b</th>
+                  <th scope="col">c</th>
+                  <th scope="col">d</th>
+                  <th scope="col">Aire (°C)</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-spline"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -114,63 +149,117 @@
       aria-labelledby="tab-paso-2"
       hidden="until-found"
     >
-      <div class="space-y-3 pt-4">
-        <p id="resumen-rk4" class="text-sm text-secundario"></p>
-        <div
-          tabindex="0"
-          role="region"
-          aria-label="Pasos seleccionados de Runge-Kutta de cuarto orden"
-          class="tabla-marco"
+      <div
+        class="grid gap-4 pt-4 lg:grid-cols-[minmax(17rem,21rem)_minmax(0,1fr)]"
+      >
+        <article
+          class="border border-linea border-l-3 border-l-turquesa bg-lienzo/65 p-4"
         >
-          <table class="tabla-datos">
-            <thead>
-              <tr>
-                <th scope="col">Paso</th>
-                <th scope="col">t (s)</th>
-                <th scope="col">h (s)</th>
-                <th scope="col">P (W)</th>
-                <th scope="col">k1</th>
-                <th scope="col">k2</th>
-                <th scope="col">k3</th>
-                <th scope="col">k4</th>
-                <th scope="col">T sig. (°C)</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-rk4"></tbody>
-          </table>
+          <p class="font-mono text-xs font-semibold text-turquesa">
+            ETAPA 2 · paso_rk4.m
+          </p>
+          <h3 class="mt-1 font-semibold text-tinta">
+            Runge-Kutta de cuarto orden
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-secundario">
+            Integra el balance térmico sobre una malla controlada por el paso
+            máximo <code class="font-mono text-tinta">h</code>. Calcula cuatro
+            pendientes (<code class="font-mono text-tinta">k₁, k₂, k₃, k₄</code
+            >){" "}y actualiza{" "}
+            <code class="font-mono text-tinta"
+              >Tⱼ₊₁ = Tⱼ + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)</code
+            >.
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-secundario">
+            <strong>Qué entrega:</strong> la trayectoria{" "}
+            <code class="font-mono text-tinta">T(t)</code> y, para entradas constantes,
+            el error máximo respecto a la solución analítica exacta.
+          </p>
+        </article>
+        <div class="min-w-0 space-y-2.5">
+          <p id="resumen-rk4" class="text-sm text-secundario"></p>
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Pasos seleccionados de Runge-Kutta de cuarto orden"
+            class="tabla-marco"
+          >
+            <table class="tabla-datos">
+              <thead>
+                <tr>
+                  <th scope="col">Paso</th>
+                  <th scope="col">t (s)</th>
+                  <th scope="col">h (s)</th>
+                  <th scope="col">P (W)</th>
+                  <th scope="col">k1</th>
+                  <th scope="col">k2</th>
+                  <th scope="col">k3</th>
+                  <th scope="col">k4</th>
+                  <th scope="col">T sig. (°C)</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-rk4"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
 
     <div id="panel-paso-3" role="tabpanel" aria-labelledby="tab-paso-3">
-      <div class="space-y-3 pt-4">
-        <p id="resumen-biseccion" class="text-sm text-secundario"></p>
-        <div
-          tabindex="0"
-          role="region"
-          aria-label="Iteraciones del método de bisección"
-          class="tabla-marco"
+      <div
+        class="grid gap-4 pt-4 lg:grid-cols-[minmax(17rem,21rem)_minmax(0,1fr)]"
+      >
+        <article
+          class="border border-linea border-l-3 border-l-turquesa bg-lienzo/65 p-4"
         >
-          <table class="tabla-datos">
-            <thead>
-              <tr>
-                <th scope="col">Iter.</th>
-                <th scope="col">a (s)</th>
-                <th scope="col">b (s)</th>
-                <th scope="col">Medio (s)</th>
-                <th scope="col">g(medio) (°C)</th>
-                <th scope="col">Ancho (s)</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-biseccion"></tbody>
-          </table>
+          <p class="font-mono text-xs font-semibold text-turquesa">
+            ETAPA 3 · cruce_biseccion.m
+          </p>
+          <h3 class="mt-1 font-semibold text-tinta">Bisección sobre g(t)</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-secundario">
+            Ubica el primer intervalo{" "}
+            <code class="font-mono text-tinta">[a, b]</code> donde{" "}
+            <code class="font-mono text-tinta">g(t) = T(t) − T_umbral</code>{
+              " "
+            }
+            cambia de signo. Evalúa el punto medio con un paso fraccionario de RK4
+            y divide el intervalo a la mitad hasta cumplir{" "}
+            <code class="font-mono text-tinta">b − a ≤ tolerancia</code>.
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-secundario">
+            <strong>Qué entrega:</strong> el instante estimado del primer cruce, el
+            ancho final del intervalo y cada iteración ejecutada.
+          </p>
+        </article>
+        <div class="min-w-0 space-y-2.5">
+          <p id="resumen-biseccion" class="text-sm text-secundario"></p>
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Iteraciones del método de bisección"
+            class="tabla-marco"
+          >
+            <table class="tabla-datos">
+              <thead>
+                <tr>
+                  <th scope="col">Iter.</th>
+                  <th scope="col">a (s)</th>
+                  <th scope="col">b (s)</th>
+                  <th scope="col">Medio (s)</th>
+                  <th scope="col">g(medio) (°C)</th>
+                  <th scope="col">Ancho (s)</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-biseccion"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <details
-    class="mt-4 border border-noche-claro bg-noche text-noche-texto"
+    class="mt-5 border border-noche-claro border-l-4 border-l-turquesa bg-noche text-noche-texto"
     open
   >
     <summary
@@ -184,4 +273,27 @@
     >
     </div>
   </details>
+
+  <p
+    class="mt-5 border-t border-linea pt-4 text-sm leading-relaxed text-secundario"
+  >
+    <strong>Formato CSV propio:</strong> archivo separado por comas con encabezado{
+      " "
+    }
+    <code class="font-mono text-tinta">tiempo_s,potencia_w,aire_c,cpu_c</code>{
+      " "
+    }
+    (decimales con punto, tiempos crecientes, mínimo 2 filas;{" "}
+    <code class="font-mono text-tinta">cpu_c</code> es opcional y permite calcular
+    el RMSE frente a mediciones).{" "}
+    <a
+      class="font-semibold text-turquesa underline hover:text-acento"
+      href="https://zenodo.org/records/23237930">Datos de RISE</a
+    >
+    <span aria-hidden="true"> · </span>
+    <a
+      class="font-semibold text-turquesa underline hover:text-acento"
+      href="https://github.com/arealuser/bmcdata">Ensayo BMCData</a
+    >
+  </p>
 </section>

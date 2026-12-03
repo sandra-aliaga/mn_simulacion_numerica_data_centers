@@ -7,11 +7,12 @@ import "../styles/global.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1e0b16" />
+    <meta name="theme-color" content="#1c0c16" />
     <title>Simulador térmico | Métodos Numéricos</title>
   </head>
   <body>
     <header class="border-b-4 border-acento bg-noche text-white">
+      <div class="h-1 w-full bg-turquesa" aria-hidden="true"></div>
       <div
         class="mx-auto flex max-w-362 flex-col gap-3 px-5 py-4 sm:px-9 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
       >
@@ -50,31 +51,32 @@ import "../styles/global.css";
           >
             <a
               href="#simulacion"
-              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
+              class="border-b-2 border-transparent py-0.5 hover:border-turquesa-suave hover:text-turquesa-suave"
               >Simulación</a
             >
             <a
-              href="#panel-pasos"
-              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
-              >Paso a paso</a
-            >
-            <a
               href="#metodos"
-              class="border-b-2 border-transparent py-0.5 hover:border-acento-suave hover:text-acento-suave"
-              >Métodos y datos</a
+              class="border-b-2 border-transparent py-0.5 hover:border-turquesa-suave hover:text-turquesa-suave"
+              >Métodos y paso a paso</a
             >
           </nav>
           <ul
-            class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-noche-texto"
+            class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-turquesa-suave"
             aria-label="Secuencia de métodos numéricos"
           >
-            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+            <li
+              class="border border-turquesa/70 bg-turquesa-oscuro/60 px-2 py-0.5"
+            >
               1. Spline cúbico
             </li>
-            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+            <li
+              class="border border-turquesa/70 bg-turquesa-oscuro/60 px-2 py-0.5"
+            >
               2. RK4
             </li>
-            <li class="border border-noche-claro bg-noche-claro/70 px-2 py-0.5">
+            <li
+              class="border border-turquesa/70 bg-turquesa-oscuro/60 px-2 py-0.5"
+            >
               3. Bisección
             </li>
           </ul>

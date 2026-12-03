@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Formulario from "../features/simulacion/Formulario.astro";
 import Resultados from "../features/simulacion/Resultados.astro";
-import Guia from "../features/referencia/Guia.astro";
+import PasosOctave from "../features/simulacion/PasosOctave.astro";
 ---
 
 <Base>
@@ -14,14 +14,16 @@ import Guia from "../features/referencia/Guia.astro";
       <Formulario />
       <Resultados />
     </div>
-    <Guia />
+    <PasosOctave />
     <footer
       class="flex flex-wrap items-center justify-between gap-2 border-t border-linea pt-4 pb-2 text-xs text-secundario"
     >
       <span
         >Métodos Numéricos · Universidad Nacional de San Agustín de Arequipa</span
       >
-      <span class="font-mono">Spline cúbico · RK4 · Bisección</span>
+      <span class="font-mono text-turquesa"
+        >Spline cúbico · RK4 · Bisección</span
+      >
     </footer>
   </main>
 </Base>

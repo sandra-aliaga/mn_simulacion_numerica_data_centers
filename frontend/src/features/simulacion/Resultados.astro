@@ -1,18 +1,16 @@
 ---
-import PasosOctave from "./PasosOctave.astro";
-
 const indicadores = [
-  ["maxima", "Pico calculado"],
-  ["cruce", "Primer cruce"],
-  ["error", "Error máximo (analítico)"],
+  ["maxima", "Pico calculado", "border-t-acento"],
+  ["cruce", "Primer cruce", "border-t-turquesa"],
+  ["error", "Error máximo (analítico)", "border-t-acento"],
 ];
 ---
 
 <section class="min-w-0 space-y-4" aria-label="Resultados de la simulación">
   <div class="grid gap-3 sm:grid-cols-3">
     {
-      indicadores.map(([id, etiqueta]) => (
-        <div class="panel min-w-0 border-t-3 border-t-acento px-5 py-4">
+      indicadores.map(([id, etiqueta, borde]) => (
+        <div class={`panel min-w-0 border-t-3 ${borde} px-5 py-4`}>
           <p
             id={id + "-etiqueta"}
             class="text-xs font-semibold tracking-wide text-secundario uppercase"
@@ -38,7 +36,7 @@ const indicadores = [
           </h2>
           <span
             id="etapa-grafico"
-            class="border border-acento/30 bg-acento-suave px-2 py-0.5 font-mono text-xs font-semibold text-acento"
+            class="border border-turquesa/30 bg-turquesa-suave px-2 py-0.5 font-mono text-xs font-semibold text-turquesa-oscuro"
           ></span>
         </div>
         <p id="resumen-origen" class="mt-1 text-sm text-secundario"></p>
@@ -57,7 +55,7 @@ const indicadores = [
         id="grafico"
         aria-label="Gráfica de temperatura del procesador en el tiempo"
         role="img"
-        class="block h-72 w-full sm:h-92"></canvas>
+        class="block h-72 w-full sm:h-96"></canvas>
       <p
         id="lectura-grafico"
         class="pointer-events-none absolute top-2 right-2 border border-borde bg-superficie px-3 py-1.5 font-mono text-xs tabular-nums"
@@ -85,5 +83,4 @@ const indicadores = [
     >
     </p>
   </div>
-  <PasosOctave />
 </section>

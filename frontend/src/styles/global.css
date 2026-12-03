@@ -3,20 +3,23 @@
 @theme static {
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  --color-lienzo: #f6f3f5;
+  --color-lienzo: #f5f3f5;
   --color-superficie: #ffffff;
   --color-tinta: #1d1018;
-  --color-secundario: #594452;
-  --color-linea: #d9ccd5;
-  --color-borde: #8f7a88;
+  --color-secundario: #52454e;
+  --color-linea: #d7ccd3;
+  --color-borde: #85747f;
   --color-acento: #8b1256;
   --color-acento-oscuro: #680b40;
   --color-acento-suave: #f7e6f0;
-  --color-noche: #1e0b16;
-  --color-noche-claro: #3b182d;
-  --color-noche-texto: #f1d9e7;
+  --color-turquesa: #0d5c63;
+  --color-turquesa-oscuro: #084046;
+  --color-turquesa-suave: #e2f1f2;
+  --color-noche: #1c0c16;
+  --color-noche-claro: #36192c;
+  --color-noche-texto: #eed9e6;
   --color-umbral: #b84a14;
-  --color-medida: #1f5a99;
+  --color-medida: #0d5c63;
   --color-fallo: #b42318;
 }
 
@@ -29,7 +32,7 @@
     @apply bg-lienzo font-sans text-tinta antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-acento);
+    outline: 2px solid var(--color-turquesa);
     outline-offset: 2px;
   }
 }
@@ -50,7 +53,7 @@
     margin: 0;
   }
   .accion {
-    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 border border-borde bg-superficie px-3.5 text-sm font-semibold text-tinta hover:border-acento hover:bg-acento-suave/50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 border border-borde bg-superficie px-3.5 text-sm font-semibold text-tinta hover:border-turquesa hover:bg-turquesa-suave/60 hover:text-turquesa-oscuro disabled:cursor-not-allowed disabled:opacity-50;
   }
   .pestana {
     @apply relative shrink-0 cursor-pointer px-2.5 py-2.5 text-xs font-semibold whitespace-nowrap text-secundario hover:text-tinta sm:px-3.5 sm:text-sm;
@@ -79,7 +82,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    @apply border-b border-linea bg-lienzo px-3 py-2 font-sans text-[11px] font-semibold tracking-wide text-secundario uppercase whitespace-nowrap;
+    @apply border-b border-linea bg-turquesa-suave/55 px-3 py-2 font-sans text-[11px] font-semibold tracking-wide text-turquesa-oscuro uppercase whitespace-nowrap;
   }
   .tabla-datos tbody td,
   .tabla-datos tbody th {
