@@ -1,9 +1,10 @@
 TEX = xelatex -interaction=nonstopmode -halt-on-error -file-line-error
+TEX_DIAPOSITIVAS = pdflatex -interaction=nonstopmode -halt-on-error -file-line-error
 COMPILACION := $(abspath articulo/.compilacion)
 export TEXFORMATS := $(COMPILACION):
 export TEXINPUTS := ./IEEE-conference-template-062824/:
 
-.PHONY: pdf
+.PHONY: pdf diapositivas
 
 pdf:
 	mkdir -p "$(COMPILACION)"
@@ -17,6 +18,13 @@ pdf:
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cp "$(COMPILACION)/articulo.pdf" articulo/articulo.pdf
+
+diapositivas: export TEXMFVAR := $(abspath presentacion/.compilacion)
+diapositivas:
+	mkdir -p presentacion/.compilacion
+	cd presentacion && $(TEX_DIAPOSITIVAS) -output-directory=.compilacion presentacion.tex
+	cd presentacion && $(TEX_DIAPOSITIVAS) -output-directory=.compilacion presentacion.tex
+	cp presentacion/.compilacion/presentacion.pdf presentacion/presentacion.pdf
 
 PUERTO ?= 8000
 HOST ?= 127.0.0.1

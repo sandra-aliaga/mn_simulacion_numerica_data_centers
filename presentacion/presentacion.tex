@@ -1,0 +1,354 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{unsa}{HTML}{861F2D}
+\definecolor{unsaLight}{HTML}{B23A48}
+\definecolor{teal}{HTML}{267A78}
+\definecolor{coral}{HTML}{D66A48}
+\definecolor{canvas}{HTML}{F7F5F1}
+\definecolor{soft}{HTML}{F1E8E9}
+\definecolor{greenSoft}{HTML}{E7F1EF}
+\definecolor{orangeSoft}{HTML}{F8EDE5}
+\definecolor{ink}{HTML}{18232D}
+\definecolor{muted}{HTML}{66717B}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=ink,bg=canvas}
+\setbeamercolor{background canvas}{bg=canvas}
+\setbeamercolor{structure}{fg=unsa}
+\setbeamercolor{frametitle}{fg=ink,bg=canvas}
+\setbeamercolor{block title}{fg=white,bg=unsa}
+\setbeamercolor{block body}{fg=ink,bg=white}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=ink,bg=greenSoft}
+\setbeamercolor{block title alerted}{fg=white,bg=coral}
+\setbeamercolor{block body alerted}{fg=ink,bg=orangeSoft}
+\setbeamercolor{alerted text}{fg=unsa}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize item}{\color{unsa}\raisebox{.15ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\color{teal}\scriptsize$\bullet$}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[canvas] (current page.south west) rectangle (current page.north east);
+    \fill[unsa!3] ([xshift=-1.2cm,yshift=1.0cm]current page.north east) circle (2.2cm);
+    \fill[teal!3] ([xshift=.5cm,yshift=-.5cm]current page.south west) circle (1.6cm);
+  \end{tikzpicture}}
+\setbeamertemplate{frametitle}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=.74cm,dp=.12cm,leftskip=.62cm,rightskip=.62cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+  \vspace{-.12cm}\hspace{.62cm}{\color{coral}\rule{1.05cm}{1.4pt}}}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.84\paperwidth,ht=2.5ex,dp=1.1ex,leftskip=.62cm]{author in head/foot}%
+      \color{muted}\scriptsize MÉTODOS NUMÉRICOS \enspace\textcolor{coral}{$\bullet$}\enspace TRABAJO FINAL \enspace\textcolor{coral}{$\bullet$}\enspace\bloqueactual
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.16\paperwidth,ht=2.5ex,dp=1.1ex,rightskip=.62cm plus1fil]{date in head/foot}%
+      \color{unsa}\bfseries\scriptsize\hfill\insertframenumber\enspace/\enspace\inserttotalframenumber
+    \end{beamercolorbox}}}
+
+\newcommand{\tagunsa}[1]{%
+  \tikz[baseline=-.6ex]\node[rounded corners=5pt,fill=unsa,inner xsep=7pt,inner ysep=3.5pt]
+  {\color{white}\scriptsize\bfseries #1};}
+\newcommand{\bloqueactual}{ORGANIZACIÓN}
+\newcommand{\bloque}[2]{\renewcommand{\bloqueactual}{#1}\section{#2}}
+\graphicspath{{recursos/}{../articulo/figuras/}}
+\newcommand{\mensaje}[1]{\par\medskip{\color{unsa}\small\bfseries #1}\par}
+\newcommand{\codigo}[1]{\texttt{\detokenize{#1}}}
+\hypersetup{pdftitle={Simulación numérica de la respuesta térmica de un servidor},
+  pdfsubject={Métodos Numéricos, trabajo final, versión C},
+  pdfauthor={Sandra Gabriela Aliaga Chaiña}}
+
+\begin{document}
+
+{%
+\setbeamertemplate{footline}{}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[canvas] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}}
+\begin{frame}[plain]
+  \centering
+  \vspace{.20cm}
+  \includegraphics[height=.95cm]{escudo_unsa.png}\par
+  \vspace{.10cm}
+  {\color{unsa}\small\bfseries UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA}\par
+  {\color{muted}\scriptsize Escuela Profesional de Ingeniería de Sistemas}\par
+  \vspace{.34cm}
+  {\color{coral}\rule{.7cm}{1.4pt}}\par
+  \vspace{.15cm}
+  {\color{unsa}\scriptsize\bfseries TRABAJO FINAL DE MÉTODOS NUMÉRICOS · VERSIÓN C}\par
+  \vspace{.12cm}
+  {\color{ink}\LARGE\bfseries Simulación numérica de la respuesta térmica\\de un servidor refrigerado por aire}\par
+  \vspace{.14cm}
+  {\color{muted}\normalsize Estimación del tiempo de cruce de un umbral térmico}\par
+  \vspace{.34cm}
+  {\color{muted}\scriptsize ESTUDIANTE}\quad {\small Sandra Gabriela Aliaga Chaiña}\par
+  \vspace{.16cm}
+  {\color{muted}\scriptsize DOCENTE}\quad {\small Jesús Heraclio Zúñiga Cueva}\par
+  \vfill
+  {\color{muted}\scriptsize Métodos Numéricos\enspace\textcolor{coral}{$\bullet$}\enspace Arequipa, Perú\enspace\textcolor{coral}{$\bullet$}\enspace 2026}\par
+\end{frame}
+}
+
+\bloque{PROBLEMA Y MODELO}{Problema y modelo}
+
+\begin{frame}{¿Cuándo alcanza la CPU una temperatura de interés?}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \tagunsa{PROBLEMA}\par\medskip
+      En RISE hay una lectura cada cinco minutos. La carga cambia y la CPU tarda en responder.
+      \vspace{.30cm}
+
+      \tagunsa{OBJETIVO}\par\medskip
+      Estimar la trayectoria térmica y el primer cruce detectable de un umbral.
+    \column{.48\textwidth}
+      \begin{block}{Datos de entrada}
+        Tiempo, potencia de CPU, temperatura del aire de entrada y temperatura inicial de la CPU.
+      \end{block}
+      \begin{exampleblock}{Resultado}
+        Curva de temperatura, tiempo estimado de cruce y trazas para seguir el cálculo.
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{Entre dos lecturas, el tiempo de cruce se estima mediante un modelo.}
+  \note{Abrir con la pregunta del título. En la gráfica final se verá una estimación entre datos discretos y se comparará con el intervalo observado.}
+\end{frame}
+
+\begin{frame}{Balance de energía y secuencia de cálculo}
+  \[
+    \underbrace{C\,\frac{dT}{dt}}_{\text{cambio de energía por segundo}}
+    = \underbrace{P(t)}_{\text{potencia de la CPU}}
+      - \underbrace{\frac{T(t)-T_a(t)}{R}}_{\text{calor disipado por segundo}}
+  \]
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Modelo de un nodo}
+        \(T\) representa la temperatura de la CPU. \(R\) es la resistencia térmica y \(C\), la capacidad térmica efectiva.
+      \end{block}
+    \column{.48\textwidth}
+      \begin{exampleblock}{Métodos en GNU Octave}
+        El \textbf{spline} reconstruye \(P(t)\) y \(T_a(t)\). \textbf{RK4} calcula \(T(t)\). La \textbf{bisección} refina el tiempo del cruce.
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{Cada etapa usa la salida de la anterior.}
+  \note{Leer la ecuación como calor generado menos calor disipado. R controla el salto térmico en equilibrio y RC caracteriza la rapidez de respuesta.}
+\end{frame}
+
+\bloque{MÉTODOS NUMÉRICOS}{Métodos numéricos}
+
+\begin{frame}{Spline cúbico natural para reconstruir entradas}
+  \begin{columns}[c,onlytextwidth]
+    \column{.51\textwidth}
+      \centering\includegraphics[width=\linewidth]{fig_interpolacion.pdf}
+    \column{.45\textwidth}
+      \begin{block}{Qué se calcula}
+        Un polinomio cúbico por tramo para la potencia y otro para el aire. Los tramos se unen suavemente y la segunda derivada vale cero en los extremos.
+      \end{block}
+      \begin{exampleblock}{Prueba con RISE}
+        Se retiraron cinco muestras del tramo corto. En potencia, el RMSE fue de \(4{,}40\,\mathrm{W}\) con spline y \(3{,}38\,\mathrm{W}\) con interpolación lineal.
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{Los círculos vacíos son las lecturas reservadas para comprobar la reconstrucción.}
+  \note{Apuntar al descenso de carga. El spline permite evaluar entradas suaves dentro de cada paso, aunque el error frente a las muestras retiradas fue mayor en este caso.}
+\end{frame}
+
+\begin{frame}{RK4 calcula la temperatura paso a paso}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Cuatro pendientes por paso}
+        \begin{itemize}
+          \item \(k_1\) al inicio del paso.
+          \item \(k_2\) y \(k_3\) a mitad, con estados estimados distintos.
+          \item \(k_4\) al final, con el estado estimado por \(k_3\).
+        \end{itemize}
+      \end{block}
+    \column{.48\textwidth}
+      \begin{exampleblock}{Temperatura en el siguiente instante}
+        \[
+        T_{j+1}=T_j+\frac{h}{6}(k_1+2k_2+2k_3+k_4)
+        \]
+        Cada pendiente usa la potencia y el aire que el spline calcula para ese instante.
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{Se repite el paso desde la temperatura inicial hasta el final de la serie.}
+  \note{Si el docente pide el código, abrir paso_rk4.m. Las pendientes aproximan la derivada en grados Celsius por segundo y h convierte el aporte en un cambio de temperatura.}
+\end{frame}
+
+\begin{frame}{Bisección para localizar el cruce}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \begin{block}{Punto de partida}
+        Se busca dónde \(g(t)=T(t)-T_{\mathrm{umbral}}\) cambia de signo. En el caso analítico, el primer intervalo es \([80,100]\,\mathrm{s}\).
+      \end{block}
+      \begin{exampleblock}{Criterio de parada}
+        Se conserva la mitad con cambio de signo hasta lograr un ancho de \(0{,}1\,\mathrm{s}\) o menor.
+      \end{exampleblock}
+    \column{.49\textwidth}
+      \centering
+      \small
+      \begin{tabular}{@{}crrl@{}}
+        \toprule
+        Iter. & Punto medio & Signo & Intervalo (s)\\
+        \midrule
+        1 & 90 s & \(+\) & \([80,90]\)\\
+        2 & 85 s & \(-\) & \([85,90]\)\\
+        \(\vdots\) & \(\vdots\) & & \\
+        8 & \(87{,}109\) s & \(-\) & \([87{,}109;\,87{,}188]\)\\
+        \bottomrule
+      \end{tabular}
+      \par\medskip
+      Estimación final \(\boldsymbol{87{,}148\,\mathrm{s}}\).
+  \end{columns}
+  \mensaje{En cada punto medio se evalúa la temperatura con un paso parcial de RK4.}
+  \note{La última aproximación es el punto medio del intervalo final. Distinguir el ancho del intervalo de la diferencia frente al cruce analítico. Si un nodo coincide con el umbral, se devuelve su tiempo.}
+\end{frame}
+
+\bloque{VERIFICACIÓN Y RESULTADOS}{Verificación y resultados}
+
+\begin{frame}{Convergencia de RK4 y efecto del aire de entrada}
+  \centering
+  \includegraphics[width=.95\linewidth,height=.52\textheight,keepaspectratio]{fig_convergencia_sensibilidad.pdf}\par
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{(a) Cambio del paso}
+        Con \(h=20,10,5\,\mathrm{s}\), el orden observado fue \(4{,}10\) y \(4{,}05\), cercano al orden cuatro de RK4.
+      \end{block}
+    \column{.48\textwidth}
+      \begin{exampleblock}{(b) Cambio del aire de entrada}
+        De \(18\) a \(27\,^\circ\mathrm{C}\), el margen hasta el umbral bajó de \(266{,}18\) a \(74{,}19\,\mathrm{s}\) en este escenario.
+      \end{exampleblock}
+  \end{columns}
+  \note{Explicar primero la figura izquierda. Se compara con una solución exacta de entradas constantes. En el panel derecho se mantienen fijos la carga y el umbral; solo cambia el aire de entrada.}
+\end{frame}
+
+\begin{frame}{Contraste con mediciones de RISE}
+  \begin{columns}[c,onlytextwidth]
+    \column{.55\textwidth}
+      \centering\includegraphics[width=\linewidth]{fig_rise_contraste.pdf}
+    \column{.41\textwidth}
+      \begin{block}{Calibración y evaluación}
+        Se ajustó \(R\) con cinco lecturas y se evaluó la temperatura con las catorce siguientes. El RMSE fue \(2{,}06\,^\circ\mathrm{C}\).
+      \end{block}
+      \begin{exampleblock}{Cruce de \(79\,^\circ\mathrm{C}\)}
+        La bisección estimó \(2205{,}90\,\mathrm{s}\). Las mediciones enmarcan el cruce entre \(1800\) y \(2100\,\mathrm{s}\).
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{La curva reproduce el descenso. El cruce estimado queda después del intervalo observado.}
+  \note{Señalar las dos franjas sombreadas: ajuste y cruce observado. El muestreo de 300 segundos no permite obtener el instante medido exacto. C se mantuvo en 340 J/K.}
+\end{frame}
+
+\bloque{DEMOSTRACIÓN}{Demostración}
+
+\begin{frame}{Demostración del caso RISE en la plataforma}
+  \begin{columns}[c,onlytextwidth]
+    \column{.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio,trim=0 475bp 0 0,clip]{fig_interfaz.png}
+      \par\smallskip{\color{muted}\scriptsize Vista parcial de la ejecución de RISE.}
+    \column{.41\textwidth}
+      \begin{block}{Ejecutar el caso}
+        \begin{enumerate}
+          \item Seleccionar \textbf{RISE · Refrigeración por aire}.
+          \item Verificar \(h=10\,\mathrm{s}\) y umbral de \(79\,^\circ\mathrm{C}\).
+          \item Pulsar \textbf{Simular}.
+        \end{enumerate}
+      \end{block}
+      \begin{exampleblock}{Qué mostrar}
+        Señalar la curva y el cruce de \(2205{,}90\,\mathrm{s}\). Abrir la traza de bisección y mostrar sus siete iteraciones.
+      \end{exampleblock}
+  \end{columns}
+  \note{Durante la sustentación ejecutar en vivo. Si piden un archivo, cargar rise_demo.csv y consultar la lámina de respaldo con los parámetros.}
+\end{frame}
+
+\bloque{CONCLUSIONES}{Conclusiones}
+
+\begin{frame}{Qué se comprobó y qué limita la estimación}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Verificación numérica}
+        RK4 mostró orden cercano a cuatro. La bisección obtuvo \(0{,}0124\,\mathrm{s}\) de error de cruce en el caso analítico con tolerancia de \(0{,}1\,\mathrm{s}\).
+      \end{block}
+    \column{.48\textwidth}
+      \begin{exampleblock}{Aplicación al servidor}
+        En RISE, la temperatura simulada siguió la tendencia medida. El muestreo y los parámetros térmicos fijos limitan la precisión al fechar el cruce.
+      \end{exampleblock}
+  \end{columns}
+  \mensaje{La plataforma permite revisar las entradas, la trayectoria y las iteraciones que sustentan el resultado.}
+  \note{Cerrar distinguiendo error numérico con solución exacta y discrepancia frente a mediciones reales. Como mejora, mencionar las mediciones más frecuentes o un modelo de dos nodos si preguntan.}
+\end{frame}
+
+\appendix
+\bloque{APOYO PARA PREGUNTAS}{Apoyo para preguntas}
+
+\begin{frame}{Entradas del caso RISE y resultados de la plataforma}
+  \begin{columns}[T,onlytextwidth]
+    \column{.52\textwidth}
+      \begin{block}{Si se usa el CSV}
+        Archivo \codigo{rise_demo.csv}. Columnas requeridas \codigo{tiempo_s}, \codigo{potencia_w} y \codigo{aire_c}. La columna \codigo{cpu_c} permite comparar con las mediciones.
+      \end{block}
+      \begin{exampleblock}{Qué se obtiene}
+        Trayectoria térmica, primer cruce detectable, trazas numéricas y exportaciones CSV y PNG.
+      \end{exampleblock}
+    \column{.44\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Parámetro & Valor \\
+        \midrule
+        Temperatura inicial & \(86\,^\circ\mathrm{C}\)\\
+        Resistencia efectiva & \(0{,}516204869857\,\mathrm{K/W}\)\\
+        Capacidad térmica & \(340\,\mathrm{J/K}\)\\
+        Paso & \(10\,\mathrm{s}\)\\
+        Umbral & \(79\,^\circ\mathrm{C}\)\\
+        Tolerancia temporal & \(0{,}1\,\mathrm{s}\)\\
+        \bottomrule
+      \end{tabular}
+  \end{columns}
+  \note{Los tiempos del CSV están en segundos y deben estar en orden creciente. El primer dato de CPU de este caso proporciona la condición inicial.}
+\end{frame}
+
+\begin{frame}{Dónde abrir el código durante las preguntas}
+  \centering
+  \small
+  \begin{tabular}{@{}p{.48\linewidth}p{.43\linewidth}@{}}
+    \toprule
+    Si se solicita ver & Archivo de Octave \\
+    \midrule
+    Construcción de los polinomios & \codigo{spline_natural.m} \\
+    Evaluación entre muestras & \codigo{evaluar_spline.m} \\
+    Cálculo de las cuatro pendientes & \codigo{paso_rk4.m} \\
+    Intervalo, signos e iteraciones & \codigo{cruce_biseccion.m} \\
+    Integración de los tres métodos & \codigo{respuesta_termica.m} \\
+    Reproducción de las tablas y gráficas & \codigo{articulo/experimentos.m} \\
+    \bottomrule
+  \end{tabular}
+  \begin{block}{Documentación}
+    En \codigo{backend/octave/}, los primeros comentarios de cada rutina indican entradas, salidas y complejidad. El README reúne la ruta de cada archivo.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Fuentes del modelo, los métodos y los datos}
+  \small
+  \begin{itemize}
+    \item J. Lin \textit{et al.}, modelo térmico y parámetros de referencia, \textit{Future Generation Computer Systems}, vol. 161, 2024.
+    \item RISE Research Institutes of Sweden, datos de refrigeración de servidores, \href{https://doi.org/10.5281/zenodo.23237930}{Zenodo, DOI 10.5281/zenodo.23237930}, 2026.
+    \item ASHRAE, \textit{Thermal Guidelines for Data Processing Environments}, 5.ª ed., 2021.
+    \item C. de Boor, \textit{A Practical Guide to Splines}; E. Hairer, S. P. Nørsett y G. Wanner, \textit{Solving Ordinary Differential Equations I}; R. L. Burden, J. D. Faires y A. M. Burden, \textit{Numerical Analysis}.
+  \end{itemize}
+  \mensaje{El artículo incluye las referencias completas y el procedimiento experimental.}
+\end{frame}
+
+\end{document}

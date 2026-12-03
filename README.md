@@ -30,7 +30,7 @@ La [documentación de datos](backend/datos/README.md) describe las fuentes, las 
 
 1. [Perfil del proyecto](primer_entregable/1_perfil_de_proyecto.docx.pdf).
 2. Plataforma web en el repositorio, versión `v0.9-beta` e [informe de control de calidad](segundo_entregable/Reporte_QA.md).
-3. [Artículo en formato IEEE](articulo/articulo.pdf), con [fuente LaTeX](articulo/articulo.tex) y [bibliografía BibTeX](articulo/referencias.bib).
+3. [Artículo en formato IEEE](articulo/articulo.pdf), con [fuente LaTeX](articulo/articulo.tex) y [bibliografía BibTeX](articulo/referencias.bib), y [diapositivas de sustentación](presentacion/presentacion.pdf).
 
 ## Organización del repositorio
 
@@ -74,6 +74,12 @@ El Dockerfile agrupa Astro, FastAPI, Octave y los CSV de demostración en una im
 `make experimentos` ejecuta [experimentos.m](articulo/experimentos.m) en GNU Octave y genera las gráficas numéricas con Python y Matplotlib. La compilación del PDF usa XeLaTeX, BibTeX, Nimbus Roman y FreeSerif.
 
 ## Referencia para la sustentación
+
+La [presentación editable en Beamer](presentacion/presentacion.tex) incluye las notas de exposición y el recorrido para mostrar el caso RISE. Se recompila con `make diapositivas` usando `pdflatex`. Las gráficas provienen de los experimentos del artículo.
+
+Las entradas, salidas y complejidad se describen al inicio de cada rutina de [Octave](backend/octave/). Para consultar la ayuda desde la raíz del repositorio:
+
+    octave-cli --quiet --path backend/octave --eval "help respuesta_termica"
 
 | Procedimiento | Archivo |
 | --- | --- |
