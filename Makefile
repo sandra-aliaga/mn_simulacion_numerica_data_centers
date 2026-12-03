@@ -16,3 +16,38 @@ pdf:
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cd articulo && $(TEX) -output-directory=.compilacion articulo.tex
 	cp "$(COMPILACION)/articulo.pdf" articulo/articulo.pdf
+
+PUERTO ?= 8000
+HOST ?= 127.0.0.1
+PYTHON_BACKEND := $(abspath backend/.venv/bin/python)
+
+.PHONY: instalar frontend api ejecutar verificar formato formato-check
+
+instalar:
+	uv venv --python 3.13 --allow-existing backend/.venv
+	uv pip sync --python "$(PYTHON_BACKEND)" backend/requirements.lock
+	npm --prefix frontend ci
+
+frontend:
+	npm --prefix frontend run build
+
+api:
+	cd backend && "$(PYTHON_BACKEND)" -m uvicorn app.main:app --host "$(HOST)" --port "$(PUERTO)"
+
+ejecutar: frontend
+	$(MAKE) api
+
+verificar: formato-check frontend
+	octave-cli --quiet --no-history --path backend/octave backend/octave/verificar.m
+	cd backend && "$(PYTHON_BACKEND)" -m unittest discover -s pruebas -v
+	npm --prefix frontend run check
+
+formato:
+	ruff check --fix backend/app backend/pruebas backend/datos
+	ruff format backend/app backend/pruebas backend/datos
+	npm --prefix frontend run format
+
+formato-check:
+	ruff check backend/app backend/pruebas backend/datos
+	ruff format --check backend/app backend/pruebas backend/datos
+	npm --prefix frontend run format:check
